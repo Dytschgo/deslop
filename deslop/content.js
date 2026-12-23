@@ -74,11 +74,34 @@ function channelOf(data) {
   return { id: link.browseId, name: owner.title?.runs?.[0]?.text || handle, handle };
 }
 
+// Asks for just the label and the channel: under 1 KB instead of about 57 KB.
+const LIGHT = 'contents.twoColumnWatchNextResults.results.results.contents' +
+  '(videoPrimaryInfoRenderer.badges,videoSecondaryInfoRenderer.owner.videoOwnerRenderer(title,navigationEndpoint)),' +
+  'engagementPanels.engagementPanelSectionListRenderer.content.structuredDescriptionContentRenderer' +
+  '.items.howThisWasMadeSectionViewModel.bodyHeader';
+let lightMisses = 0;
+
 async function fetchInfo(id) {
+  // The light request is not documented, so if it stops working use the full one.
+  if (lightMisses < 3) {
+    const info = await ask(id, { 'X-Goog-FieldMask': LIGHT });
+    if (info?.channel) {
+      lightMisses = 0;
+      return info;
+    }
+  }
+  const info = await ask(id);
+  if (!info) throw new Error('no video info');
+  if (info.channel) lightMisses++;
+  return info;
+}
+
+// Returns null when YouTube answered but not usefully; throws when it did not answer.
+async function ask(id, extraHeaders) {
   const res = await fetch('/youtubei/v1/next?prettyPrint=false', {
     method: 'POST',
     credentials: 'omit', // anonymous, so lookups never touch your history or recommendations
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...extraHeaders },
     body: JSON.stringify({
       videoId: id,
       // Always ask in English so the label text matches in any UI language.
@@ -86,15 +109,17 @@ async function fetchInfo(id) {
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) return null;
   const data = await res.json();
-  if (!findKey(data.contents, 'videoPrimaryInfoRenderer')) throw new Error('no video info');
+  if (!findKey(data.contents, 'videoPrimaryInfoRenderer') && !findKey(data.contents, 'videoOwnerRenderer')) return null;
   return { level: aiLevel(data), channel: channelOf(data) };
 }
 
 let running = 0;
 let pausedUntil = 0;
 let failuresInARow = 0;
+let pause = 5000;
 const queue = [];
 const lookups = new Map(); // id -> Promise<{ level, channel } | null>
 
@@ -106,16 +131,18 @@ function pump() {
     fetchInfo(id)
       .then((info) => {
         failuresInARow = 0;
+        pause = 5000;
         chrome.storage.local.set({ ['v:' + id]: { ...info, at: Date.now() } }).catch(() => {});
         resolve(info);
       })
       .catch(() => {
-        lookups.delete(id); // allow a retry next time the card is seen
+        lookups.delete(id); // retryLater() asks again
         resolve(null);
-        if (++failuresInARow >= 5) { // probably rate limited: back off for a minute
+        if (++failuresInARow >= 5) { // offline or rate limited: wait, longer each time
           failuresInARow = 0;
-          pausedUntil = Date.now() + 60000;
-          setTimeout(pump, 60100);
+          pausedUntil = Date.now() + pause;
+          setTimeout(pump, pause + 50);
+          pause = Math.min(pause * 2, 60000);
         }
       })
       .finally(() => { running--; pump(); });
@@ -155,10 +182,11 @@ function sendTally() {
   if (tally.length) chrome.runtime.sendMessage({ type: 'count', items: tally }).catch(() => {});
   tally = [];
 }
-function countHidden(id, kind) {
+function countHidden(id, kind, card, channel) {
   if (tallied.has(id)) return;
   tallied.add(id);
-  tally.push([id, kind]);
+  const title = card?.querySelector('#video-title, h3')?.textContent.trim().slice(0, 100);
+  tally.push({ id, kind, title, channel });
   tallyTimer ??= setTimeout(sendTally, 1000);
 }
 addEventListener('pagehide', sendTally);
@@ -174,24 +202,56 @@ async function isGreenlit(channelId, videoId) {
   return settings.subscribed && isSubscribed(channelId, videoId);
 }
 
+// The channel page.js read off the card, if it is about the video the card shows now.
+function knownChannel(card, videoId) {
+  try {
+    const [video, id, handle, name] = JSON.parse(card.getAttribute('data-yd-src') || '[]');
+    if (video === videoId) return { id, handle, name: name || handle };
+  } catch {}
+  return null;
+}
+
+// Decides from the channel alone. Returns null when only the video's label can tell.
+async function judgeChannel(channel, videoId) {
+  const mine = channels[channel.id]?.state;
+  if (mine === 'block') return { by: 'mine' };
+  if (mine === 'allow') return {};
+  if (settings.community && await isListed(channel.id)) {
+    return await isGreenlit(channel.id, videoId) ? {} : { by: 'community' };
+  }
+  return null;
+}
+
 async function judge(card) {
   const id = cardIds.get(card);
-  const info = id && await getInfo(id);
-  if (!info) return;
-  const { level, channel } = info;
-  const inList = channel ? await isListed(channel.id) : false;
-  const passed = channel && (level || inList) && await isGreenlit(channel.id, id);
+  if (!id) return;
+  let channel = knownChannel(card, id);
+  let verdict = channel && await judgeChannel(channel, id);
+  if (!verdict) {
+    const info = await getInfo(id);
+    if (!info) return retryLater(card, id);
+    channel = info.channel || channel;
+    verdict = (channel && await judgeChannel(channel, id)) || { level: info.level };
+    if (verdict.level && channel && await isGreenlit(channel.id, id)) verdict = {};
+  }
   // YouTube reuses card elements, so make sure it still shows the same video.
   if (cardIds.get(card) !== id) return;
-  const mine = channel && channels[channel.id]?.state;
+  const { by, level } = verdict;
   const set = (name, value) => value ? card.setAttribute(name, value) : card.removeAttribute(name);
-  set('data-yd-level', passed ? 0 : level);
-  set('data-yd-channel', mine === 'block' ? 'mine' : inList && !passed ? 'community' : '');
+  set('data-yd-level', level);
+  set('data-yd-channel', by);
   if (!root.hasAttribute('data-yd-channels')) return;
-  if (mine === 'block') countHidden(id, 'mine');
-  else if (passed) return;
-  else if (inList && settings.community) countHidden(id, 'community');
-  else if (settings.ai && (level === BADGED || (level === DESCRIPTION_ONLY && settings.light))) countHidden(id, 'ai');
+  if (by) countHidden(id, by, card, channel);
+  else if (settings.ai && (level === BADGED || (level === DESCRIPTION_ONLY && settings.light))) countHidden(id, 'ai', card, channel);
+}
+
+const attempts = new Map(); // video id -> failed tries
+function retryLater(card, id) {
+  const n = attempts.get(id) || 0;
+  attempts.set(id, n + 1);
+  setTimeout(() => {
+    if (card.isConnected && cardIds.get(card) === id) nearScreen.observe(card);
+  }, Math.min(3000 * 2 ** n, 60000));
 }
 
 function videoIdOf(card) {
@@ -255,7 +315,11 @@ function showToast(text, ...actions) {
   }));
   document.body.append(toast);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.remove(), 10000);
+  toastTimer = setTimeout(function close() {
+    // Do not pull it away while someone is using it.
+    if (toast.matches(':hover, :focus-within')) toastTimer = setTimeout(close, 2000);
+    else toast.remove();
+  }, 10000);
 }
 
 async function saveChannel(channel, state) {
@@ -264,22 +328,26 @@ async function saveChannel(channel, state) {
   return ok;
 }
 
-async function markChannel(videoId) {
-  const info = await getInfo(videoId).catch(() => null);
-  if (!info?.channel) return showToast('Could not find the channel for this video.');
-  const channel = { ...info.channel, video: videoId };
+async function markChannel(videoId, known, byKeyboard) {
+  const found = known || (await getInfo(videoId).catch(() => null))?.channel;
+  if (!found) return showToast('Could not find the channel for this video.');
+  const channel = { ...found, video: videoId };
   const before = channels[channel.id]?.state;
   if (!await saveChannel(channel, 'block')) return;
   const undo = ['Undo', () => {
     chrome.runtime.sendMessage({ type: 'cancelReport', id: channel.id }).catch(() => {});
     saveChannel(channel, before);
   }];
-  if (await isListed(channel.id)) return showToast(`Blocked ${channel.name}`, undo);
-  if (settings.autoReport) {
+  if (await isListed(channel.id)) {
+    showToast(`Blocked ${channel.name}`, undo);
+  } else if (settings.autoReport) {
     chrome.runtime.sendMessage({ type: 'scheduleReport', channel }).catch(() => {});
-    return showToast(`Blocked ${channel.name}. Sending to the community list`, undo);
+    showToast(`Blocked ${channel.name}. Sending to the community list`, undo);
+  } else {
+    showToast(`Blocked ${channel.name}`, undo, ['Send to community', () => sendToCommunity(channel)]);
   }
-  showToast(`Blocked ${channel.name}`, undo, ['Send to community', () => sendToCommunity(channel)]);
+  // The focused video just vanished, so put keyboard users on Undo.
+  if (byKeyboard) toast.querySelector('button')?.focus();
 }
 
 async function sendToCommunity(channel) {
@@ -294,18 +362,20 @@ async function sendToCommunity(channel) {
 
 // One floating button that follows the hovered video, so YouTube's own cards stay untouched.
 const hoverButton = make('button', 'yd-mark', 'Block slop');
-hoverButton.title = 'Hide everything from this channel';
+hoverButton.title = 'Hide everything from this channel (Alt+Shift+B)';
+hoverButton.tabIndex = -1; // keyboard users have the shortcut
 let hovered;
 let quietUntil = 0;
 function hideHoverButton() { hovered = undefined; hoverButton.remove(); }
 hoverButton.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
-  const id = hovered && cardIds.get(hovered);
+  const card = hovered;
+  const id = card && cardIds.get(card);
   hideHoverButton();
   // The next video slides under the pointer; do not let a double click block that one too.
   quietUntil = Date.now() + 1200;
-  if (id) markChannel(id);
+  if (id) markChannel(id, knownChannel(card, id));
 });
 // ...and do not let it open that video either.
 window.addEventListener('click', (e) => {
@@ -313,11 +383,15 @@ window.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopImmediatePropagation();
 }, true);
+function cardOf(el) {
+  let card = el?.closest?.(CARDS);
+  while (card?.parentElement?.closest(CARDS)) card = card.parentElement.closest(CARDS);
+  return card && cardIds.get(card) ? card : null;
+}
 document.addEventListener('mouseover', (e) => {
   if (e.target === hoverButton || Date.now() < quietUntil) return;
-  let card = e.target.closest?.(CARDS);
-  while (card?.parentElement?.closest(CARDS)) card = card.parentElement.closest(CARDS);
-  if (card && cardIds.get(card)) {
+  const card = cardOf(e.target);
+  if (card) {
     if (card === hovered) return;
     const box = (card.querySelector('ytd-thumbnail, yt-thumbnail-view-model, a[href^="/watch?"], a[href^="/shorts/"]') || card).getBoundingClientRect();
     hovered = card;
@@ -329,6 +403,17 @@ document.addEventListener('mouseover', (e) => {
     const r = hovered.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) hideHoverButton();
   }
+}, true);
+// Alt+Shift+B blocks the focused video's channel, or the one you point at, or the one you watch.
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyB' || !e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || e.repeat) return;
+  if (e.target.closest?.('input, textarea, [contenteditable]')) return;
+  const card = cardOf(document.activeElement) || hovered;
+  const id = card ? cardIds.get(card) : watchButton.isConnected && watchButton.dataset.blocked !== 'true' && watchButton.dataset.video;
+  if (!id) return;
+  e.preventDefault();
+  hideHoverButton();
+  markChannel(id, card && knownChannel(card, id), true);
 }, true);
 document.addEventListener('scroll', hideHoverButton, { capture: true, passive: true });
 
@@ -391,5 +476,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 new MutationObserver(scheduleScan).observe(root, {
-  childList: true, subtree: true, attributes: true, attributeFilter: ['href'],
+  childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'data-yd-src'],
 });

@@ -93,9 +93,24 @@ function row([id, c], report) {
   return li;
 }
 
+function hiddenRow([id, c]) {
+  const li = document.createElement('li');
+  const text = document.createElement('div');
+  const name = document.createElement('strong');
+  const note = document.createElement('small');
+  name.textContent = name.title = c.name || c.handle || id;
+  note.textContent = `${c.kind === 'ai' ? 'Labelled by YouTube' : 'Community list'}, ${c.n} ${c.n === 1 ? 'video' : 'videos'}`;
+  if (c.title) note.title = c.title;
+  text.append(name, note);
+  const allow = button('Allow', () => chrome.runtime.sendMessage({ type: 'setChannel', state: 'allow', channel: { id, ...c } }));
+  allow.title = 'Always show this channel';
+  li.append(text, allow);
+  return li;
+}
+
 async function render() {
-  const { channels = {}, reports = {}, communityInfo, stats } =
-    await chrome.storage.local.get(['channels', 'reports', 'communityInfo', 'stats']);
+  const { channels = {}, reports = {}, recent = {}, communityInfo, stats } =
+    await chrome.storage.local.get(['channels', 'reports', 'recent', 'communityInfo', 'stats']);
   renderStats(stats);
   if (communityInfo) {
     const today = new Date(communityInfo.updated).toDateString() === new Date().toDateString();
@@ -105,6 +120,10 @@ async function render() {
   const mine = Object.entries(channels).sort((a, b) => b[1].at - a[1].at);
   box('mine-count').textContent = mine.length || '';
   box('empty').hidden = mine.length > 0;
+  const gone = Object.entries(recent).filter(([id]) => !channels[id]).sort((a, b) => b[1].at - a[1].at);
+  box('hidden-count').textContent = gone.length || '';
+  box('hidden-empty').hidden = gone.length > 0;
+  box('hidden').querySelector('ul').replaceChildren(...gone.map(hiddenRow));
   box('mine').querySelector('ul').replaceChildren(...mine.map((entry) => row(entry, reports[entry[0]])));
 }
 render();

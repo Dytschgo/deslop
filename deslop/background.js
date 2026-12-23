@@ -23,9 +23,9 @@ async function refresh() {
   const ids = (await res.text()).split(/\r?\n/).filter((l) => /^UC[\w-]{22}$/.test(l));
   if (ids.length < 1000) throw new Error('list looks broken'); // keep the copy we have
   const updated = Date.now();
-  await chrome.storage.local.set({ community: { ids: ids.join('\n'), updated } });
+  await save({ community: { ids: ids.join('\n'), updated } });
   listPromise = Promise.resolve({ ids: new Set(ids), updated });
-  await chrome.storage.local.set({ communityInfo: { count: ids.length, updated } });
+  await save({ communityInfo: { count: ids.length, updated } });
 }
 
 async function getList() {
@@ -43,6 +43,29 @@ async function getList() {
   return list;
 }
 
+// ---------- Keeping storage from filling up ----------
+
+// Lookup results are only a cache. The browser allows about 10 MB in total, and once that is
+// full nothing can be saved, not even your own blocks.
+const CACHE_LIMIT = 15000; // about 2 MB
+const TIDY_ABOVE = 6e6;
+
+async function tidy(keep = CACHE_LIMIT) {
+  const all = await chrome.storage.local.get(null);
+  const cached = Object.keys(all).filter((k) => k.startsWith('v:') || k.startsWith('s:'));
+  cached.sort((a, b) => (all[b]?.at || 0) - (all[a]?.at || 0));
+  await chrome.storage.local.remove(cached.slice(keep));
+}
+
+async function save(values) {
+  try {
+    await chrome.storage.local.set(values);
+  } catch {
+    await tidy(2000);
+    await chrome.storage.local.set(values);
+  }
+}
+
 // One write at a time, so two tabs cannot overwrite each other's choices.
 let writes = Promise.resolve();
 function serialized(work) {
@@ -56,7 +79,9 @@ function setChannel({ id, name, handle, video }, state) {
     const { channels = {} } = await chrome.storage.local.get('channels');
     if (state) channels[id] = { name, handle, video, state, at: Date.now() };
     else delete channels[id];
-    await chrome.storage.local.set({ channels });
+    const { recent = {} } = await chrome.storage.local.get('recent');
+    delete recent[id];
+    await save({ channels, recent });
   });
 }
 
@@ -65,13 +90,12 @@ function setChannel({ id, name, handle, video }, state) {
 const REPORT_URL = 'https://api.aisloplist.com';
 const UNDO_WINDOW = 10000;
 const sending = new Map(); // channel id -> Promise
-const scheduled = new Map(); // channel id -> timer
 
 function saveReport(id, report) {
   return serialized(async () => {
     const { reports = {} } = await chrome.storage.local.get('reports');
     reports[id] = { ...report, at: Date.now() };
-    await chrome.storage.local.set({ reports });
+    await save({ reports });
   });
 }
 
@@ -119,15 +143,32 @@ function report(channel) {
   return sending.get(channel.id);
 }
 
-// Automatic reports wait until the Undo message has gone.
-function scheduleReport(channel) {
-  cancelReport(channel.id);
-  scheduled.set(channel.id, setTimeout(() => report(channel).catch(() => {}), UNDO_WINDOW));
+// Automatic reports wait in storage until the Undo message has gone, so closing the
+// browser in between does not lose them.
+function editOutbox(change) {
+  return serialized(async () => {
+    const { outbox = {} } = await chrome.storage.local.get('outbox');
+    const before = JSON.stringify(outbox);
+    change(outbox);
+    if (JSON.stringify(outbox) !== before) await save({ outbox });
+  });
+}
+async function scheduleReport(channel) {
+  await editOutbox((o) => { o[channel.id] = { channel, due: Date.now() + UNDO_WINDOW }; });
+  setTimeout(sendDue, UNDO_WINDOW + 50);
 }
 function cancelReport(id) {
-  clearTimeout(scheduled.get(id));
-  scheduled.delete(id);
+  return editOutbox((o) => { delete o[id]; });
 }
+async function sendDue() {
+  await writes;
+  const { outbox = {} } = await chrome.storage.local.get('outbox');
+  for (const { channel, due } of Object.values(outbox)) {
+    if (due <= Date.now()) await report(channel).catch(() => {});
+    else setTimeout(sendDue, due - Date.now() + 50);
+  }
+}
+sendDue();
 
 // ---------- Counting ----------
 
@@ -142,20 +183,26 @@ function dayKey(daysAgo = 0) {
 // Each video counts once a day, however often YouTube shows it.
 function count(items) {
   return serialized(async () => {
-    let { stats, seen } = await chrome.storage.local.get(['stats', 'seen']);
+    let { stats, seen, recent = {} } = await chrome.storage.local.get(['stats', 'seen', 'recent']);
     const today = dayKey();
     stats ??= { total: {}, days: {} };
     if (seen?.day !== today) seen = { day: today, ids: {} };
     const day = (stats.days[today] ??= {});
-    for (const [id, kind] of items) {
+    for (const { id, kind, title, channel } of items) {
       if (seen.ids[id] || !KINDS.includes(kind)) continue;
       seen.ids[id] = 1;
       day[kind] = (day[kind] || 0) + 1;
       stats.total[kind] = (stats.total[kind] || 0) + 1;
+      // For the "Recently hidden" list. Your own blocks are already listed separately.
+      if (channel && (kind === 'ai' || kind === 'community')) {
+        recent[channel.id] = { name: channel.name, handle: channel.handle, video: id, title, kind, n: (recent[channel.id]?.n || 0) + 1, at: Date.now() };
+      }
     }
     for (const key of Object.keys(stats.days)) if (key < dayKey(30)) delete stats.days[key];
-    await chrome.storage.local.set({ stats, seen });
+    const newest = Object.entries(recent).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
+    await save({ stats, seen, recent: Object.fromEntries(newest) });
     showBadge(stats);
+    if (await chrome.storage.local.getBytesInUse(null) > TIDY_ABOVE) await tidy();
   });
 }
 
@@ -177,11 +224,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   } else if (msg.type === 'report') {
     report(msg.channel).then(reply, () => reply({ ok: false, message: 'Something went wrong' }));
   } else if (msg.type === 'scheduleReport') {
-    scheduleReport(msg.channel);
-    reply(true);
+    scheduleReport(msg.channel).then(() => reply(true), () => reply(false));
   } else if (msg.type === 'cancelReport') {
-    cancelReport(msg.id);
-    reply(true);
+    cancelReport(msg.id).then(() => reply(true), () => reply(false));
   } else if (msg.type === 'count') {
     count(msg.items).then(() => reply(true), () => reply(false));
   } else return false;
@@ -189,3 +234,4 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => { getList(); });
+chrome.runtime.onStartup.addListener(() => {}); // wakes this up so sendDue() runs

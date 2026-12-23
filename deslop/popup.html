@@ -16,9 +16,14 @@
   <label class="row"><span><b>Hide community-listed</b><small id="status">Downloading the list…</small></span><output id="n-community"></output><input type="checkbox" role="switch" id="community"></label>
   <label class="row"><span><b>Let my subscriptions through</b><small>Even when they are labelled or listed as AI</small></span><output></output><input type="checkbox" role="switch" id="subscribed"></label>
 
+  <details id="hidden">
+    <summary>Recently hidden <span id="hidden-count"></span></summary>
+    <p class="hint" id="hidden-empty">Nothing yet. Channels Deslop hides show up here, so you can let one back in.</p>
+    <ul></ul>
+  </details>
   <details id="mine">
     <summary>Your channels <span id="mine-count"></span></summary>
-    <p class="hint" id="empty">Hover over a video on YouTube and press Block slop. The channel shows up here.</p>
+    <p class="hint" id="empty">Hover over a video on YouTube and press Block slop, or press Alt+Shift+B on a focused video. The channel shows up here.</p>
     <ul></ul>
   </details>
   <details id="reporting">

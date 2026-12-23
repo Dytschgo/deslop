@@ -1,0 +1,10 @@
+{
+  "name": "deslop",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node test/run.mjs",
+    "test:faults": "node test/faults.mjs"
+  }
+}

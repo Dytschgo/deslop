@@ -1,0 +1,39 @@
+// Breaks the extension on purpose, one fault at a time, and checks that the suite notices.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { EXT } from './harness.mjs';
+import { run } from './run.mjs';
+
+// [what breaks, file, original, replacement, which test should catch it]
+const FAULTS = [
+  ['YouTube badge ignored', 'content.js', "return BADGED;", "return NONE;", 'hides labelled'],
+  ['description label ignored', 'content.js', '? DESCRIPTION_ONLY : NONE', '? NONE : NONE', 'hides labelled'],
+  ['Shorts rule removed', 'hide.css', 'html[data-yd-shorts] :is(', 'html[data-broken] :is(', 'hides labelled'],
+  ['subscriptions ignored', 'content.js', 'return settings.subscribed && isSubscribed(channelId, videoId);', 'return false;', 'subscriptions'],
+  ['lookups carry your account', 'content.js', "credentials: 'omit'", "credentials: 'include'", 'anonymous'],
+  ['failed lookups never retried', 'content.js', 'if (!info) return retryLater(card, id);', 'if (!info) return;', 'recovers'],
+  ['no fallback for the light request', 'content.js', 'const info = await ask(id);', 'const info = null;', 'light lookups'],
+  ['card channel not read', 'page.js', "card.setAttribute('data-yd-src', source)", 'void 0', 'known channels'],
+  ['full storage not cleaned', 'background.js', 'await tidy(2000);', '', 'storage is full'],
+  ['double click opens a video', 'content.js', 'if (Date.now() > quietUntil || e.detail < 2) return;', 'return;', 'double clicks'],
+  ['undo does not cancel the report', 'background.js', 'return editOutbox((o) => { delete o[id]; });', 'return Promise.resolve();', 'automatic'],
+  ['reports can be sent twice', 'background.js', 'if (reports[id]?.ok) return reports[id];', '', 'sending a report'],
+  ['videos counted repeatedly', 'background.js', 'if (seen.ids[id] || ', 'if (', 'counts each'],
+];
+
+let missed = 0;
+for (const [name, file, from, to, test] of FAULTS) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-fault-'));
+  fs.cpSync(EXT, dir, { recursive: true });
+  const target = path.join(dir, file);
+  const source = fs.readFileSync(target, 'utf8');
+  if (source.split(from).length !== 2) throw new Error(`"${name}" no longer matches ${file}; update faults.mjs`);
+  fs.writeFileSync(target, source.replace(from, () => to));
+  const failures = await run({ ext: dir, only: test, quiet: true });
+  console.log(failures.length ? 'caught' : 'MISSED', name);
+  if (!failures.length) missed++;
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+console.log(`${FAULTS.length - missed} of ${FAULTS.length} faults caught`);
+process.exit(missed ? 1 : 0);

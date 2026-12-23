@@ -6,6 +6,8 @@
   --muted: light-dark(#5A604A, #A9B096);
   --line: light-dark(#E3E6D9, #2A2E20);
   --off: light-dark(#8A907B, #6B725A);
+  --on: light-dark(#5E8500, #A9D62B);
+  --knob: light-dark(#FFFFFF, #171A0E);
   --action: light-dark(#446300, #C4EE4C);
   --error: light-dark(#A8321A, #FF9C85);
 }
@@ -37,8 +39,8 @@ main { padding: 0 18px 14px; }
   content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
   background: #fff; transition: transform .15s;
 }
-[role="switch"]:checked { background: var(--slime); }
-[role="switch"]:checked::before { transform: translateX(16px); background: var(--ink); }
+[role="switch"]:checked { background: var(--on); }
+[role="switch"]:checked::before { transform: translateX(16px); background: var(--knob); }
 :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 
 details { border-top: 1px solid var(--line); }
