@@ -1,0 +1,54 @@
+/* content.js sets the data-yd-* switches on <html> from the popup settings. */
+
+/* Shorts: shelves, individual cards, sidebar entries, channel tab */
+html[data-yd-shorts] :is(
+  ytd-reel-shelf-renderer,
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+  grid-shelf-view-model:has(a[href^="/shorts/"]),
+  ytm-shorts-lockup-view-model,
+  ytm-shorts-lockup-view-model-v2,
+  ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+  yt-lockup-view-model:has(a[href^="/shorts/"]),
+  ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+  ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+  ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+  ytd-guide-entry-renderer:has(a[title="Shorts"]),
+  ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+  yt-tab-shape[tab-title="Shorts"]
+) { display: none !important; }
+
+/* AI: level 2 = badge on the video, level 1 = mentioned only in the description */
+html[data-yd-ai] [data-yd-level="2"],
+html[data-yd-ai][data-yd-light] [data-yd-level="1"] { display: none !important; }
+
+/* Channels marked by you or by the community */
+html[data-yd-channels] [data-yd-channel="mine"],
+html[data-yd-community] [data-yd-channel="community"] { display: none !important; }
+
+.yd-mark, .yd-watch, .yd-toast { font: 500 14px/20px Roboto, system-ui, sans-serif; }
+.yd-mark {
+  position: fixed; z-index: 2100; padding: 6px 12px; border: 0; border-radius: 16px;
+  background: #A9D62B; color: #171A0E; cursor: pointer; box-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
+.yd-mark:hover { background: #C4EE4C; }
+.yd-watch {
+  flex: none; height: 36px; margin-left: 8px; padding: 0 16px; border: 0; border-radius: 18px;
+  background: #A9D62B; color: #171A0E; cursor: pointer;
+}
+.yd-watch:hover { background: #C4EE4C; }
+.yd-watch[data-blocked="true"] {
+  background: var(--yt-spec-badge-chip-background, rgba(128, 128, 128, .15));
+  color: var(--yt-spec-text-primary, inherit);
+}
+.yd-toast {
+  position: fixed; z-index: 2200; left: 24px; bottom: 24px; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 8px; box-sizing: border-box; max-width: min(560px, calc(100vw - 48px)); padding: 10px 12px 10px 18px;
+  border-radius: 14px; background: #171A0E; color: #F3F6E8; box-shadow: 0 4px 20px rgba(0, 0, 0, .45);
+}
+.yd-toast span { margin-right: 8px; padding: 6px 0; }
+.yd-toast button {
+  padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: #C4EE4C; font: inherit; cursor: pointer;
+}
+.yd-toast button:hover { background: rgba(196, 238, 76, .14); }
+:is(.yd-mark, .yd-watch, .yd-toast button):focus-visible { outline: 2px solid #C4EE4C; outline-offset: 2px; }

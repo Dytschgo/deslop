@@ -1,0 +1,27 @@
+{
+  "scoringVersion": "1-draft",
+  "pinned": {"product": "deslop 2.1.0", "sha256OfHashes": "0de40db6107439f8553ffb140e4e56b753a11ed01e08374362d87897eb386a8e"},
+  "aggregation": "sum(score * weight / 100); unknowns stay in as ranges",
+  "minimumMeaningfulChange": 2,
+  "dimensions": {
+    "blocking":    {"weight": 25, "score": 60, "range": [50, 70], "target": 85, "anchors": "50: labelled and listed slop hidden, visible first. 75: listed slop never seen, wrong hides reviewable. 100: under 2% wrong hides and 90% of known slop caught without the list"},
+    "ux":          {"weight": 15, "score": 55, "range": [45, 65], "target": 85, "anchors": "50: mouse users can do everything. 75: keyboard users can too, contrast passes. 100: proven with real users"},
+    "performance": {"weight": 20, "score": 45, "range": [40, 50], "target": 90, "anchors": "25: over 100 KB per check. 50: under 50 KB. 75: under 5 KB. 100: under 1 KB and most cards need no check; CPU overhead under 5% throughout"},
+    "reliability": {"weight": 20, "score": 35, "range": [30, 40], "target": 90, "anchors": "25: works until something fails. 50: user data survives. 75: outages heal themselves. 100: YouTube layout changes are detected and reported"},
+    "testing":     {"weight": 15, "score": 20, "range": [15, 25], "target": 85, "anchors": "0: none. 25: live scripts outside the project. 50: offline suite in the repo. 75: plus planted faults caught and CI. 100: plus daily live canary"},
+    "operations":  {"weight": 5,  "score": 55, "range": [45, 65], "target": 80, "anchors": "50: few permissions, no history. 75: version control, releases, rollback. 100: signed store releases"}
+  },
+  "guardrails": [
+    "Your own blocks and allows are never lost",
+    "Subscriptions stay visible",
+    "Nothing is reported without your click or the switch you turned on; tests never touch the real report service",
+    "Label checks stay anonymous",
+    "All existing end-to-end checks pass"
+  ],
+  "profiles": {
+    "balanced":     {"blocking": 25, "ux": 15, "performance": 20, "reliability": 20, "testing": 15, "operations": 5},
+    "blocking-first": {"blocking": 45, "ux": 15, "performance": 15, "reliability": 15, "testing": 5, "operations": 5},
+    "trust-first":  {"blocking": 15, "ux": 15, "performance": 10, "reliability": 35, "testing": 20, "operations": 5},
+    "speed-first":  {"blocking": 20, "ux": 10, "performance": 40, "reliability": 15, "testing": 10, "operations": 5}
+  }
+}

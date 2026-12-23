@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Deslop</title>
+<link rel="stylesheet" href="popup.css">
+<header class="hero">
+  <h1 class="brand">Deslop <small id="recent"></small></h1>
+  <div id="total">0</div>
+  <p id="caption">slop videos blocked</p>
+</header>
+<svg class="drip" viewBox="0 0 348 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h348v6c-8 0-10 4-10 10a8 8 0 0 1-16 0c0-6-3-9-9-9H214c-8 0-10 4-10 9v7a9 9 0 0 1-18 0v-5c0-7-3-11-10-11h-8c-6 0-8 3-8 7a7 7 0 0 1-14 0c0-4-3-7-8-7H62c-7 0-9 4-9 10v5a8 8 0 0 1-16 0v-6c0-6-3-9-9-9H0Z"/></svg>
+<main>
+  <label class="row"><span><b>Hide Shorts</b><small>In feeds, search and the sidebar</small></span><output id="n-shorts"></output><input type="checkbox" role="switch" id="shorts"></label>
+  <label class="row"><span><b>Hide AI videos</b><small>Labelled by YouTube as made with AI</small></span><output id="n-ai"></output><input type="checkbox" role="switch" id="ai"></label>
+  <label class="row sub"><span><b>Animated or lightly altered too</b><small>AI is only mentioned in the description</small></span><output></output><input type="checkbox" role="switch" id="light"></label>
+  <label class="row"><span><b>Hide community-listed</b><small id="status">Downloading the list…</small></span><output id="n-community"></output><input type="checkbox" role="switch" id="community"></label>
+  <label class="row"><span><b>Let my subscriptions through</b><small>Even when they are labelled or listed as AI</small></span><output></output><input type="checkbox" role="switch" id="subscribed"></label>
+
+  <details id="mine">
+    <summary>Your channels <span id="mine-count"></span></summary>
+    <p class="hint" id="empty">Hover over a video on YouTube and press Block slop. The channel shows up here.</p>
+    <ul></ul>
+  </details>
+  <details id="reporting">
+    <summary>Sending to the community</summary>
+    <label class="row"><span><b>Send every channel I block</b><small>Goes out 10 seconds after you block it, so you can undo</small></span><output></output><input type="checkbox" role="switch" id="autoReport"></label>
+    <label class="field">Name on your reports<input id="username" maxlength="40" placeholder="Anonymous" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Volunteers review each one. Only send channels that mostly post AI content, not ones you just dislike.</p>
+  </details>
+  <footer>Community list by <a href="https://aisloplist.com" target="_blank">AiSList</a>, CC BY-NC 4.0</footer>
+</main>
+<script src="common.js"></script>
+<script src="popup.js"></script>
+</html>
