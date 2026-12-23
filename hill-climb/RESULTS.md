@@ -42,7 +42,7 @@ Videos now wait for their check, so on a first visit good videos appear about ha
 | UX and accessibility | 15 | 55 | 75 | 70-80 | No testing with other people |
 | Performance | 20 | 45 | 85 | 80-90 | Ordinary pages still need a check for most videos |
 | Reliability | 20 | 35 | 75 | 70-80 | Does not notice when YouTube changes its layout |
-| Testing | 15 | 20 | 70 | 65-75 | The GitHub workflow has not run yet |
+| Testing | 15 | 20 | 70 | 65-75 | The suite uses a fake YouTube, so it cannot notice real site changes. It has since passed on Windows and in the GitHub workflow; not rescored |
 | Operations | 5 | 55 | 60 | 50-65 | No releases |
 
 ## Still open
