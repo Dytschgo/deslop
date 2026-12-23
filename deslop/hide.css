@@ -22,6 +22,14 @@ html[data-yd-shorts] :is(
 html[data-yd-ai] [data-yd-level="2"],
 html[data-yd-ai][data-yd-light] [data-yd-level="1"] { display: none !important; }
 
+/* New videos wait, invisible, until content.js marks them checked. The wait is an animation,
+   so they always appear after 1.2 s even if a check is slow or the script has failed. */
+@keyframes yd-wait { from, to { opacity: 0; } }
+html[data-yd-channels] :is(
+  ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer,
+  yt-lockup-view-model:not(ytd-rich-item-renderer *)
+):not([data-yd-checked]) { animation: yd-wait 1.2s; }
+
 /* Channels marked by you or by the community */
 html[data-yd-channels] [data-yd-channel="mine"],
 html[data-yd-community] [data-yd-channel="community"] { display: none !important; }

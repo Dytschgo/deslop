@@ -1,0 +1,20 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Get a browser that can load extensions
+        run: echo "BROWSER=$(npx --yes @puppeteer/browsers@2.10.0 install chrome@stable --path "$RUNNER_TEMP/chrome" --format '{{path}}' | tail -1)" >> "$GITHUB_ENV"
+      - run: node test/run.mjs
+      - run: node test/faults.mjs

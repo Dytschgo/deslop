@@ -17,7 +17,7 @@ const CARDS = [
 const SKIP_ON = /^\/(feed\/(history|you|library)|playlist|@|channel\/|c\/|user\/)/;
 
 const DAY = 86400000;
-const MAX_LOOKUPS = 8;
+const MAX_LOOKUPS = 12;
 const NONE = 0, DESCRIPTION_ONLY = 1, BADGED = 2;
 
 let settings = { ...DEFAULTS };
@@ -229,7 +229,10 @@ async function judge(card) {
   let verdict = channel && await judgeChannel(channel, id);
   if (!verdict) {
     const info = await getInfo(id);
-    if (!info) return retryLater(card, id);
+    if (!info) {
+      if (cardIds.get(card) === id) card.setAttribute('data-yd-checked', '');
+      return retryLater(card, id);
+    }
     channel = info.channel || channel;
     verdict = (channel && await judgeChannel(channel, id)) || { level: info.level };
     if (verdict.level && channel && await isGreenlit(channel.id, id)) verdict = {};
@@ -240,6 +243,7 @@ async function judge(card) {
   const set = (name, value) => value ? card.setAttribute(name, value) : card.removeAttribute(name);
   set('data-yd-level', level);
   set('data-yd-channel', by);
+  card.setAttribute('data-yd-checked', '');
   if (!root.hasAttribute('data-yd-channels')) return;
   if (by) countHidden(id, by, card, channel);
   else if (settings.ai && (level === BADGED || (level === DESCRIPTION_ONLY && settings.light))) countHidden(id, 'ai', card, channel);
@@ -285,6 +289,7 @@ function scan() {
     el.removeAttribute('data-yd-channel');
     judged.delete(el);
     nearScreen.unobserve(el);
+    el.toggleAttribute('data-yd-checked', !id); // ads and playlists have nothing to check
     if (id) nearScreen.observe(el);
     if (id && settings.shorts && el.querySelector('a[href^="/shorts/"]')) countHidden(id, 'shorts');
   }
@@ -292,7 +297,7 @@ function scan() {
 
 let scanTimer;
 function scheduleScan() {
-  scanTimer ??= setTimeout(() => { scanTimer = undefined; scan(); }, 150);
+  scanTimer ??= setTimeout(() => { scanTimer = undefined; scan(); }, 50);
 }
 
 // ---------- Marking channels ----------

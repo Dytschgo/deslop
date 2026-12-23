@@ -150,6 +150,17 @@ export const tests = {
     ok('sidebar card hidden at once', await t.hidden(b, 1500));
     ok('only the unknown one was looked up', t.world.lookups.every((l) => l.id === V.good));
   },
+  async 'new videos wait for the check but never stay blank'(t, ok) {
+    await t.reset(world({ lookupDelay: 4000 }));
+    await t.open('/results');
+    const seen = (id) => t.page.run((i) => document.getElementById(i).checkVisibility({ opacityProperty: true }), id);
+    ok('held back at first', !(await seen(V.slop)));
+    ok('shown after the limit when the check is slow', await until(() => seen(V.good), 2500));
+    await t.reset(world({ page: () => search([card(V.good), '<ytd-video-renderer id="playlist"><a href="/watch?v=abcdefghijk&list=PL1">x</a></ytd-video-renderer>']) }));
+    await t.open('/results');
+    ok('a checked video shows early', await until(() => seen(V.good), 900));
+    ok('playlists show early', await until(() => seen('playlist'), 900));
+  },
   async 'light lookups, with a working fallback'(t, ok) {
     await t.reset(world());
     await t.open('/results');
