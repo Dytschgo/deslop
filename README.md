@@ -131,6 +131,8 @@ node test/feed-shots.mjs  # remakes the feed screenshots above
 
 Set `BROWSER` to the browser's path if it is not found. The tests cannot reach YouTube or the report service. Measurements and known gaps are in [RESULTS.md](hill-climb/RESULTS.md).
 
-## Credits
+## License and credits
+
+Deslop's code is under the [MIT License](LICENSE). That does not cover the channel list, which has its own non-commercial license.
 
 The channel list is [AiSList](https://github.com/Override92/AiSList) by Override92 and its contributors, used under CC BY-NC 4.0 and downloaded when Deslop runs. Deslop is not affiliated with AiSList or YouTube.
