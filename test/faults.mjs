@@ -1,4 +1,5 @@
 // Breaks the extension on purpose, one fault at a time, and checks that the suite notices.
+// `node test/faults.mjs 2/4` runs the second of four parts, so parts can run side by side.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,8 +25,11 @@ const FAULTS = [
   ['videos counted repeatedly', 'background.js', 'if (seen.ids[id] || ', 'if (', 'counts each'],
 ];
 
+const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
+const chosen = FAULTS.filter((_, i) => i % parts === part - 1);
+if (!chosen.length) throw new Error('Nothing to run; use a part such as 2/4');
 let missed = 0;
-for (const [name, file, from, to, test] of FAULTS) {
+for (const [name, file, from, to, test] of chosen) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-fault-'));
   fs.cpSync(EXT, dir, { recursive: true });
   const target = path.join(dir, file);
@@ -37,5 +41,5 @@ for (const [name, file, from, to, test] of FAULTS) {
   if (!failures.length) missed++;
   fs.rmSync(dir, { recursive: true, force: true });
 }
-console.log(`${FAULTS.length - missed} of ${FAULTS.length} faults caught`);
+console.log(`${chosen.length - missed} of ${chosen.length} faults caught`);
 process.exit(missed ? 1 : 0);

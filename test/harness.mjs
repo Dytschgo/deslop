@@ -15,6 +15,7 @@ const CANDIDATES = [
   '/usr/bin/chromium',
 ];
 export const EXT = path.resolve(import.meta.dirname, '../deslop');
+const NAME = JSON.parse(fs.readFileSync(EXT + '/manifest.json', 'utf8')).name;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function until(check, ms = 4000) {
@@ -185,7 +186,15 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
     if (!port) throw new Error('The browser did not start');
     base = `http://127.0.0.1:${port}/json`;
     const targets = async () => (await fetch(base)).json();
-    const worker = await until(async () => (await targets()).find((t) => t.url.endsWith('/background.js')), 15000);
+    // Some browsers bring extensions of their own, so ask each worker for its name.
+    const worker = await until(async () => {
+      for (const t of (await targets()).filter((t) => t.url.endsWith('/background.js'))) {
+        const w = await connect(t.webSocketDebuggerUrl).catch(() => null);
+        const name = await w?.run(() => chrome.runtime.getManifest().name).catch(() => '');
+        w?.close();
+        if (name === NAME) return t;
+      }
+    }, 15000);
     if (!worker) throw new Error('The extension did not load');
     ctx.id = worker.url.split('/')[2];
     ctx.page = await connect((await targets()).find((t) => t.type === 'page').webSocketDebuggerUrl);
@@ -220,7 +229,7 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
   };
   // Restarts the background worker so it forgets everything it held in memory.
   ctx.reloadExtension = async () => {
-    const old = (await (await fetch(base)).json()).find((t) => t.url.endsWith('/background.js'));
+    const old = (await (await fetch(base)).json()).find((t) => t.url === `chrome-extension://${ctx.id}/background.js`);
     if (old) await fetch(`${base}/close/${old.id}`);
     await ctx.popup.cmd('Page.reload').catch(() => {});
     await until(() => ctx.popup.run(() => typeof DEFAULTS === 'object' && document.readyState === 'complete').catch(() => false), 10000);

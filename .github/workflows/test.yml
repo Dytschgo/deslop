@@ -15,6 +15,6 @@ jobs:
         with:
           node-version: 24
       - name: Get a browser that can load extensions
-        run: echo "BROWSER=$(npx --yes @puppeteer/browsers@2.10.0 install chrome@stable --path "$RUNNER_TEMP/chrome" --format '{{path}}' | tail -1)" >> "$GITHUB_ENV"
+        run: echo "BROWSER=$(npx --yes @puppeteer/browsers@2.10.0 install chrome@stable --path "$RUNNER_TEMP/chrome" | tail -1 | cut -d' ' -f2-)" >> "$GITHUB_ENV"
       - run: node test/run.mjs
       - run: node test/faults.mjs
