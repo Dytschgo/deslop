@@ -1,6 +1,6 @@
 # Deslop improvement plan
 
-Version reviewed: 2.1.0. Scoring model: `1-draft`, not frozen until approved. Self-reviewed; no independent evaluator has checked it.
+Version reviewed: 2.1.0. Scoring model: `1`, frozen on approval (23 December 2026). Self-reviewed; no independent evaluator has checked it.
 
 ## Decision summary
 

@@ -1,5 +1,5 @@
 {
-  "scoringVersion": "1-draft",
+  "scoringVersion": "1",
   "pinned": {"product": "deslop 2.1.0", "sha256OfHashes": "0de40db6107439f8553ffb140e4e56b753a11ed01e08374362d87897eb386a8e"},
   "aggregation": "sum(score * weight / 100); unknowns stay in as ranges",
   "minimumMeaningfulChange": 2,
