@@ -126,8 +126,8 @@ Plain JavaScript, with no build step and no dependencies. The extension is in [`
 The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/). Regular Chrome does not work, because it no longer lets scripts load extensions.
 
 ```sh
-node test/run.mjs         # 57 checks against a fake YouTube
-node test/faults.mjs      # breaks Deslop in 15 ways to check that the tests notice
+node test/run.mjs         # 59 checks against a fake YouTube
+node test/faults.mjs      # breaks Deslop in 16 ways to check that the tests notice
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 

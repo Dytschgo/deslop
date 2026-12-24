@@ -179,6 +179,17 @@ export const tests = {
     ok('hidden', await t.hidden(V.good));
     ok('focus lands on Undo', await until(() => t.page.run(() => document.activeElement?.textContent === 'Undo')));
   },
+  async 'a block during a check is not overwritten'(t, ok) {
+    // An AI video from a channel you subscribe to: the check waits for your subscriptions.
+    await t.reset(world({ subscriptions: [slop.id], subscriptionDelay: 2500, page: () => search([card(V.slop)]) }));
+    await t.open('/results');
+    await sleep(700);
+    await t.page.run((id) => document.querySelector(`#${id} #video-title`).focus(), V.slop);
+    for (const type of ['keyDown', 'keyUp']) await t.page.cmd('Input.dispatchKeyEvent', { type, code: 'KeyB', key: 'B', windowsVirtualKeyCode: 66, modifiers: 9 });
+    ok('hidden at once', await t.hidden(V.slop, 1200));
+    await sleep(3000); // the old check has finished by now
+    ok('still hidden after the check', !(await t.visible(V.slop)));
+  },
   async 'a wrong hide can be undone from the menu'(t, ok) {
     await t.reset(world());
     await t.open('/results');

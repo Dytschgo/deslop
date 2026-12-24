@@ -222,14 +222,20 @@ async function judgeChannel(channel, videoId) {
   return null;
 }
 
+const latest = new WeakMap(); // card -> its newest check
+
 async function judge(card) {
   const id = cardIds.get(card);
   if (!id) return;
+  // A slow older check must not overwrite a newer one, such as the one after you block.
+  const check = {};
+  latest.set(card, check);
   let channel = knownChannel(card, id);
   let verdict = channel && await judgeChannel(channel, id);
   if (!verdict) {
     const info = await getInfo(id);
     if (!info) {
+      if (latest.get(card) !== check) return;
       if (cardIds.get(card) === id) card.setAttribute('data-yd-checked', '');
       return retryLater(card, id);
     }
@@ -238,7 +244,7 @@ async function judge(card) {
     if (verdict.level && channel && await isGreenlit(channel.id, id)) verdict = {};
   }
   // YouTube reuses card elements, so make sure it still shows the same video.
-  if (cardIds.get(card) !== id) return;
+  if (cardIds.get(card) !== id || latest.get(card) !== check) return;
   const { by, level } = verdict;
   const set = (name, value) => value ? card.setAttribute(name, value) : card.removeAttribute(name);
   set('data-yd-level', level);

@@ -20,6 +20,7 @@ const FAULTS = [
   ['card channel not read', 'page.js', "card.setAttribute('data-yd-src', source)", 'void 0', 'known channels'],
   ['full storage not cleaned', 'background.js', 'await tidy(2000);', '', 'storage is full'],
   ['double click opens a video', 'content.js', 'if (Date.now() > quietUntil || e.detail < 2) return;', 'return;', 'double clicks'],
+  ['old checks overwrite new blocks', 'content.js', 'if (cardIds.get(card) !== id || latest.get(card) !== check) return;', 'if (cardIds.get(card) !== id) return;', 'not overwritten'],
   ['undo does not cancel the report', 'background.js', 'return editOutbox((o) => { delete o[id]; });', 'return Promise.resolve();', 'automatic'],
   ['reports can be sent twice', 'background.js', 'if (reports[id]?.ok) return reports[id];', '', 'sending a report'],
   ['videos counted repeatedly', 'background.js', 'if (seen.ids[id] || ', 'if (', 'counts each'],

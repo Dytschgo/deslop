@@ -38,6 +38,7 @@ export function fakeWorld() {
     down: false, // lookups fail
     ignoreMask: false, // YouTube stops understanding the light request
     lookupDelay: 0,
+    subscriptionDelay: 0,
     reportStatus: 200,
     reports: [],
     lookups: [],
@@ -164,7 +165,8 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
     req.on('data', (d) => { body += d; });
     req.on('end', () => {
       const [status, type, content, extra] = answer(ctx.world, req, body);
-      const wait = req.url.startsWith('/youtubei') ? ctx.world.lookupDelay : 0;
+      const wait = req.url.startsWith('/youtubei') ? ctx.world.lookupDelay :
+        req.url.startsWith('/feed/channels') ? ctx.world.subscriptionDelay : 0;
       setTimeout(() => {
         res.writeHead(status, { 'Content-Type': type + '; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store', ...extra });
         res.end(content);
