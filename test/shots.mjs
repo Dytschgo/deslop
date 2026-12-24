@@ -11,7 +11,7 @@ await t.popup.run((d) => chrome.storage.local.set(d), {
   channels: { UC3: { name: 'Robo Recipes Daily', handle: '@example', state: 'block', at: 2 }, UC4: { name: 'My Favourite Animator', state: 'allow', at: 1 } },
   reports: { UC3: { ok: true, message: 'Sent for review' } },
 });
-for (const [name, scheme, open] of [['menu-dark', 'dark', false], ['menu-light', 'light', false], ['menu-open', 'dark', true]]) {
+for (const [name, scheme, open] of [['menu-dark', 'dark', false], ['menu-open', 'dark', true]]) {
   await t.popup.cmd('Page.bringToFront');
   await t.popup.cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
   await t.popup.run((o) => document.querySelectorAll('details').forEach((d) => { d.open = o; }), open);

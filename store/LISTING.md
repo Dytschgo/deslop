@@ -2,8 +2,6 @@
 
 Copy each part into the matching field of the [developer dashboard](https://chrome.google.com/webstore/devconsole). The title and short summary come from `manifest.json`.
 
-**Do not submit before AiSList has agreed** to Deslop sending reports: [discussion 503](https://github.com/Override92/AiSList/discussions/503).
-
 ## Store listing
 
 **Description**

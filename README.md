@@ -131,7 +131,7 @@ node test/faults.mjs      # breaks Deslop in 16 ways to check that the tests not
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 
-Set `BROWSER` to the browser's path if it is not found. The tests cannot reach YouTube or the report service. Measurements and known gaps are in [RESULTS.md](hill-climb/RESULTS.md).
+Set `BROWSER` to the browser's path if it is not found. The tests cannot reach YouTube or the report service.
 
 ## License and credits
 
