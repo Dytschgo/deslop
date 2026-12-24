@@ -90,6 +90,8 @@ Search, the home feed and suggestions are filtered. Channel pages, playlists and
 
 ## Privacy
 
+The full [privacy policy](PRIVACY.md) in short:
+
 Deslop has no server, account or analytics. It connects to three places:
 
 | Where | What for |

@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{background:#12140C;color:#F3F6E8;font:22px/32px "Segoe UI",system-ui,sans-serif;overflow:hidden}
+section{display:none;position:relative;width:1280px;height:800px;overflow:hidden}section.on{display:block}
+h1{font-size:56px;line-height:62px;font-weight:800;letter-spacing:-.025em;text-wrap:balance}p{color:#B9C0A6}
+.top{background:#A9D62B;color:#171A0E;padding:44px 64px 18px;height:176px}.top h1{white-space:nowrap}
+.drip{display:block;width:100%;height:56px;fill:#A9D62B}
+.shot{display:block;border-radius:16px;border:1px solid #343A26}
+.cap{font-weight:700;color:#C4EE4C;margin-bottom:12px}
+.side{position:absolute;left:64px;top:0;width:600px;height:800px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.side p{font-size:26px;line-height:38px}
+.lime{position:absolute;right:0;top:0;width:540px;height:800px;background:#A9D62B}
+.menu{position:absolute;right:92px;border-radius:18px;box-shadow:0 18px 50px #0007}
+.crop{position:absolute;right:72px;width:396px;overflow:hidden;border-radius:18px;box-shadow:0 18px 50px #0007}
+#promo{width:440px;height:280px;background:#A9D62B;color:#171A0E}
+#promo b{position:absolute;left:32px;top:46px;font-size:76px;line-height:76px;font-weight:800;letter-spacing:-.04em}
+#promo span{position:absolute;left:36px;top:134px;font-size:23px;font-weight:600}
+#promo svg{position:absolute;left:0;bottom:0;width:440px;height:92px;fill:#12140C}
+#icon{width:128px;height:128px}#icon img{position:absolute;left:11px;top:11px;width:106px}
+</style>
+<section id="s1"><div class="top"><h1>Your feed, without the slop</h1></div>
+<svg class="drip" viewBox="0 0 348 34" preserveAspectRatio="none"><path d="M0 0h348v6c-8 0-10 4-10 10a8 8 0 0 1-16 0c0-6-3-9-9-9H214c-8 0-10 4-10 9v7a9 9 0 0 1-18 0v-5c0-7-3-11-10-11h-8c-6 0-8 3-8 7a7 7 0 0 1-14 0c0-4-3-7-8-7H62c-7 0-9 4-9 10v5a8 8 0 0 1-16 0v-6c0-6-3-9-9-9H0Z"/></svg>
+<div style="position:absolute;left:64px;top:252px"><div class="cap">Before</div><img class="shot" width="568" src="../screenshots/feed-before.png"></div>
+<div style="position:absolute;left:648px;top:252px"><div class="cap">After</div><div class="shot" style="width:568px;height:369px;background:#0f0f0f;overflow:hidden"><img width="566" src="../screenshots/feed-after.png"></div>
+</div><p style="position:absolute;left:64px;top:704px;font-size:18px;line-height:24px">Example feed with invented videos and channels.</p></section>
+<section id="s2"><div class="top"><h1>Block a whole channel in one click</h1></div>
+<div style="position:absolute;left:64px;top:206px;width:1152px"><img class="shot" width="1152" src="../screenshots/block-button.png" style="height:236px;object-fit:cover;object-position:top"></div>
+<div style="position:absolute;left:64px;top:470px;width:1152px"><img class="shot" width="1152" src="../screenshots/block-undo.png" style="height:290px;object-fit:cover;object-position:bottom"></div></section>
+<section id="s3"><div class="side"><h1>You choose what gets hidden</h1><p>Shorts, videos YouTube labels as AI, and channels on a community list. Each has its own switch.</p><p>Channels you subscribe to can stay visible.</p></div><div class="lime"></div><img class="menu" style="top:73px;width:386px" src="../screenshots/menu-dark.png"></section>
+<section id="s4"><div class="side"><h1>See what was hidden, and why</h1><p>Press Allow if Deslop got one wrong.</p><p>Send slop channels to volunteers for review, so they can be hidden for everyone.</p></div><div class="lime"></div><div class="crop" style="top:58px;height:684px"><img style="position:absolute;left:0;bottom:0;width:396px" src="../screenshots/menu-open.png"></div></section>
+<section id="promo"><b>Deslop</b><span>No Shorts. No AI slop.</span><svg viewBox="0 0 440 92" preserveAspectRatio="none"><path d="M0 92V22c14 0 18 8 18 20v14a14 14 0 0 0 28 0V38c0-10 6-16 16-16h78c10 0 14 6 14 14v6a12 12 0 0 0 24 0v-6c0-8 5-14 14-14h20c12 0 18 8 18 20v24a15 15 0 0 0 30 0V40c0-12 6-18 18-18h100c12 0 16 7 16 18v10a13 13 0 0 0 26 0V34c0-8 6-12 20-12v70Z"/></svg></section>
+<section id="icon"><img src="../deslop/icons/128.png"></section>
+<script>const s=document.getElementById(location.hash.slice(1));s.classList.add('on');if(s.id==='icon')document.body.style.background='transparent'</script>
