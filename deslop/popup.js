@@ -7,16 +7,16 @@ chrome.storage.sync.get(DEFAULTS).then((settings) => {
   const syncSub = () => { box('light').disabled = !box('ai').checked; };
   for (const k in DEFAULTS) {
     const el = box(k);
-    const prop = typeof DEFAULTS[k] === 'boolean' ? 'checked' : 'value';
-    el[prop] = settings[k];
-    // Text saves while typing, because closing the popup skips the change event.
-    el.addEventListener(prop === 'checked' ? 'change' : 'input', () => {
-      chrome.storage.sync.set({ [k]: el[prop] });
+    el.checked = settings[k];
+    el.addEventListener('change', () => {
+      chrome.storage.sync.set({ [k]: el.checked });
       syncSub();
     });
   }
   syncSub();
 });
+
+box('form').href = REPORT_FORM;
 
 // ---------- Counts ----------
 
@@ -42,8 +42,6 @@ function renderStats({ total = {}, days = {} } = {}) {
 
 // ---------- Your channels ----------
 
-const busy = new Set();
-
 function button(label, run) {
   const b = document.createElement('button');
   b.textContent = label;
@@ -51,45 +49,16 @@ function button(label, run) {
   return b;
 }
 
-async function send(channel) {
-  busy.add(channel.id);
-  await render();
-  await chrome.runtime.sendMessage({ type: 'report', channel }).catch(() => {});
-  busy.delete(channel.id);
-  await render();
-}
-
-function row([id, c], report) {
+function row([id, c]) {
   const li = document.createElement('li');
   const text = document.createElement('div');
   const name = document.createElement('strong');
   const note = document.createElement('small');
   name.textContent = name.title = c.name || c.handle || id;
+  note.textContent = c.state === 'allow' ? 'Always shown' : 'Blocked for you';
   text.append(name, note);
-  li.append(text);
-  if (c.state === 'allow') {
-    note.textContent = 'Always shown';
-  } else {
-    note.textContent = busy.has(id) ? 'Sending…' : report?.message || 'Blocked for you';
-    note.className = report && !report.ok && !busy.has(id) ? 'bad' : '';
-    if (report && !report.ok) {
-      const form = document.createElement('a');
-      form.textContent = 'Form';
-      form.target = '_blank';
-      form.href = reportUrl({ id, ...c });
-      li.append(form);
-    }
-    if (!report?.ok) {
-      const b = button(report ? 'Retry' : 'Send', () => send({ id, ...c }));
-      b.title = 'Send to the community list';
-      b.disabled = busy.has(id);
-      li.append(b);
-    }
-  }
-  li.append(button(c.state === 'allow' ? 'Remove' : 'Unblock', () => {
-    chrome.runtime.sendMessage({ type: 'cancelReport', id });
-    chrome.runtime.sendMessage({ type: 'setChannel', channel: { id } });
-  }));
+  li.append(text, button(c.state === 'allow' ? 'Remove' : 'Unblock', () =>
+    chrome.runtime.sendMessage({ type: 'setChannel', channel: { id } })));
   return li;
 }
 
@@ -109,8 +78,8 @@ function hiddenRow([id, c]) {
 }
 
 async function render() {
-  const { channels = {}, reports = {}, recent = {}, communityInfo, stats } =
-    await chrome.storage.local.get(['channels', 'reports', 'recent', 'communityInfo', 'stats']);
+  const { channels = {}, recent = {}, communityInfo, stats } =
+    await chrome.storage.local.get(['channels', 'recent', 'communityInfo', 'stats']);
   renderStats(stats);
   if (communityInfo) {
     const today = new Date(communityInfo.updated).toDateString() === new Date().toDateString();
@@ -124,7 +93,7 @@ async function render() {
   box('hidden-count').textContent = gone.length || '';
   box('hidden-empty').hidden = gone.length > 0;
   box('hidden').querySelector('ul').replaceChildren(...gone.map(hiddenRow));
-  box('mine').querySelector('ul').replaceChildren(...mine.map((entry) => row(entry, reports[entry[0]])));
+  box('mine').querySelector('ul').replaceChildren(...mine.map(row));
 }
 render();
 chrome.storage.onChanged.addListener((_changes, area) => { if (area === 'local') render(); });

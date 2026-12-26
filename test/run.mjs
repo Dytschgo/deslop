@@ -1,5 +1,7 @@
 // The offline suite. `node test/run.mjs [folder]` tests another copy of the extension;
 // used by faults.mjs. Prints one line per check and exits non-zero on any failure.
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { start, EXT, until, sleep, search, card, lockup, short, watch } from './harness.mjs';
 
@@ -16,6 +18,9 @@ const world = (extra) => ({ videos, listed: [listed.id], page: everything, ...ex
 const set = (t, values) => t.popup.run((v) => chrome.storage.sync.set(v), values);
 const toast = (t) => t.page.run(() => document.querySelector('.yd-toast')?.innerText || '');
 const press = (t, label) => t.page.run((l) => [...document.querySelectorAll('.yd-toast button')].find((b) => b.textContent === l).click(), label);
+const FORM = '/Override92/AiSList/issues/new?template=report-ai-channel.md';
+const submissions = (t) => t.requests.filter((r) => r.host.endsWith('aisloplist.com'));
+const github = (t) => t.requests.filter((r) => r.host === 'github.com');
 const mouse = (t, type, x, y, extra) => t.page.cmd('Input.dispatchMouseEvent', { type, x, y, ...extra });
 async function markWithMouse(t, id, clicks = 1) {
   await mouse(t, 'mouseMoved', 900, 850);
@@ -30,6 +35,38 @@ async function markWithMouse(t, id, clicks = 1) {
     if (clicks > 1) await sleep(250);
   }
   await until(async () => /Blocked/.test(await toast(t)));
+}
+
+async function upgrade(t, ok, swapFiles) {
+  await t.reset(world({ page: () => search([card(V.good), card(V.slop)]) }));
+  const queued = (c, due) => ({ channel: { ...c, video: vid(c.name.slice(8)) }, due });
+  await set(t, { autoReport: true, username: 'tester', shorts: false });
+  await t.popup.run((d) => chrome.storage.local.set(d), {
+    outbox: { [light.id]: queued(light, 1), [listed.id]: queued(listed, Date.now() + 4000) },
+    reports: { [slop.id]: { ok: false, message: 'The community list is offline, try later', at: 1 } },
+    channels: { [light.id]: { ...light, video: V.light, state: 'block', at: 1 }, [slop.id]: { ...slop, video: V.slop, state: 'allow', at: 2 } },
+  });
+  await t.restartBrowser(swapFiles);
+  ok('the new version runs', await t.popup.run(() => chrome.runtime.getManifest().version) !== '2.2.1');
+  const stored = (area) => t.popup.run((a) => chrome.storage[a].get(null), area);
+  ok('old switch and name are gone', await until(async () => { const s = await stored('sync'); return !('autoReport' in s) && !('username' in s); }));
+  ok('queue and history are gone', await until(async () => { const s = await stored('local'); return !('outbox' in s) && !('reports' in s); }));
+  ok('other switches are kept', (await stored('sync')).shorts === false);
+  const { channels } = await stored('local');
+  ok('blocks and exceptions are kept', channels?.[light.id]?.state === 'block' && channels?.[slop.id]?.state === 'allow');
+  // Even if another device syncs the old switch back, or an old tab still asks, nothing may go out.
+  await set(t, { autoReport: true });
+  for (const type of ['report', 'scheduleReport']) {
+    await t.popup.run((m) => chrome.runtime.sendMessage(m).catch(() => {}), { type, channel: { ...light, video: V.light } });
+  }
+  await t.open('/results');
+  await until(() => t.world.lookups.length);
+  await markWithMouse(t, V.good);
+  ok('blocking still works', await t.hidden(V.good));
+  ok('it does not claim to send', !/sending/i.test(await toast(t)));
+  await sleep(10500); // the old version sent after 10 seconds
+  ok('nothing is queued', !('outbox' in await stored('local')));
+  ok('nothing was sent', submissions(t).length === 0);
 }
 
 export const tests = {
@@ -87,7 +124,7 @@ export const tests = {
     ok('double click blocks one channel and opens nothing', Object.keys(await t.get('channels')).length === 1 && await t.page.run(() => location.pathname === '/results'));
     await press(t, 'Undo');
     ok('undo brings it back', await until(() => t.visible(V.good)));
-    ok('nothing was reported', t.world.reports.length === 0);
+    ok('no form was opened', github(t).length === 0);
   },
   async 'your block beats a subscription'(t, ok) {
     await t.reset(world({ subscriptions: [good.id], page: () => search([card(V.good)]) }));
@@ -105,21 +142,28 @@ export const tests = {
     ok('unblocking stores an exception', await until(async () => (await t.get('channels'))?.[listed.id]?.state === 'allow'));
     ok('button flips', await until(async () => await label() === 'Block slop'));
   },
-  async 'sending a report'(t, ok) {
-    await t.reset(world({ reportStatus: 503, page: () => search([card(V.good)]) }));
+  async 'the AiSList form opens only when pressed, with nothing filled in'(t, ok) {
+    await t.reset(world({ page: () => search([card(V.good)]) }));
     await t.open('/results');
     await until(() => t.world.lookups.length);
+    const before = github(t).length;
     await markWithMouse(t, V.good);
-    await press(t, 'Send to community');
-    ok('offline is explained', await until(async () => /offline/.test(await toast(t))));
-    t.world.reportStatus = 200;
-    await press(t, 'Try again');
-    ok('retry succeeds', await until(async () => /sent for review/.test(await toast(t))));
-    const last = t.world.reports.at(-1);
-    ok('right contents', last.channel_handle === '@good' && last.video_url === 'https://www.youtube.com/watch?v=' + V.good && last.username === 'Anonymous');
-    const n = t.world.reports.length;
-    await t.popup.run((c) => chrome.runtime.sendMessage({ type: 'report', channel: c }), { ...good, video: V.good });
-    ok('never sent twice', t.world.reports.length === n);
+    const link = () => t.page.run(() => {
+      const a = [...document.querySelectorAll('.yd-toast a')].find((x) => x.textContent === 'Open AiSList form');
+      const r = a?.getBoundingClientRect();
+      return r && { href: a.href, x: r.left + 20, y: r.top + 10 };
+    });
+    const a = await until(link);
+    ok('labelled link to the official form', a?.href === 'https://github.com' + FORM);
+    ok('blocked without it', await t.hidden(V.good) && (await t.get('channels'))?.[good.id]?.state === 'block');
+    ok('the menu has the same link', await t.popup.run(() => document.querySelector('#reporting a').href) === a?.href);
+    await sleep(500);
+    ok('blocking opens nothing', github(t).length === before);
+    for (const type of ['mousePressed', 'mouseReleased']) await mouse(t, type, a.x, a.y, { button: 'left', clickCount: 1 });
+    ok('pressing it opens the form', await until(() => github(t).some((r) => r.url === FORM)));
+    ok('opened in one new tab', await t.closeTabs('AiSList/issues/new') === 1);
+    const asked = github(t).slice(before).filter((r) => r.url !== '/favicon.ico');
+    ok('the address is all GitHub gets', asked.length === 1 && asked[0].method === 'GET' && !asked[0].body && !asked[0].referer);
   },
   async 'counts each video once a day'(t, ok) {
     await t.reset(world());
@@ -220,23 +264,26 @@ export const tests = {
     ok('saved', saved && (await t.get('channels'))?.[good.id]?.state === 'block');
     ok('old results were cleared', await t.popup.run(() => chrome.storage.local.getBytesInUse(null)) < 3e6);
   },
-  async 'automatic reports: undo, and surviving a restart'(t, ok) {
-    await t.reset(world({ page: () => search([card(V.good)]) }));
-    await set(t, { autoReport: true, username: 'tester' });
-    await t.open('/results');
-    await until(() => t.world.lookups.length);
-    await markWithMouse(t, V.good);
-    await until(() => t.get('outbox').then((o) => o?.[good.id]));
-    await press(t, 'Undo');
-    ok('undo empties the queue', await until(async () => !Object.keys(await t.get('outbox') || {}).length));
-    await until(() => t.visible(V.good));
-    await sleep(1300);
-    await markWithMouse(t, V.good);
-    await until(() => t.get('outbox').then((o) => o?.[good.id]));
-    await t.restartBrowser(() => sleep(10500));
-    ok('sent after the restart', await until(() => t.world.reports.length === 1, 6000));
-    await sleep(500);
-    ok('sent once, with the chosen name', t.world.reports.length === 1 && t.world.reports[0].username === 'tester');
+  async 'upgrading with automatic sending on and reports queued'({ ext }, ok) {
+    // People update by swapping the files, and the browser can then keep running its saved copy of the
+    // old worker. So start a fresh browser on a stand-in that sends whatever is queued, as 2.2.1 did.
+    const old = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-old-'));
+    fs.cpSync(ext, old, { recursive: true });
+    const manifest = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
+    fs.writeFileSync(path.join(old, 'manifest.json'), JSON.stringify({ ...manifest, version: '2.2.1', background: { service_worker: 'background.js' } }));
+    fs.writeFileSync(path.join(old, 'background.js'), `chrome.runtime.onStartup.addListener(() => {});
+      chrome.storage.local.get('outbox').then(({ outbox }) => outbox && fetch('https://api.aisloplist.com', { method: 'POST', body: '{}' }));`);
+    const t = await start({ ext: old });
+    try {
+      await upgrade(t, ok, () => { fs.rmSync(t.ext, { recursive: true }); fs.cpSync(ext, t.ext, { recursive: true }); });
+    } finally { await t.stop(); fs.rmSync(old, { recursive: true, force: true }); }
+  },
+  async 'the package cannot submit anything'(t, ok) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(t.ext, 'manifest.json'), 'utf8'));
+    ok('only asks for storage', String(manifest.permissions) === 'storage' && !manifest.host_permissions && !manifest.optional_host_permissions);
+    const code = fs.readdirSync(t.ext).filter((f) => /\.(js|html)$/.test(f)).map((f) => fs.readFileSync(path.join(t.ext, f), 'utf8')).join('\n');
+    ok('no submission address', !/api\.aisloplist/.test(code));
+    ok('the only POST is the YouTube lookup', code.match(/method:\s*'POST'/g)?.length === 1 && !/sendBeacon|XMLHttpRequest|WebSocket/.test(code));
   },
 };
 
@@ -250,7 +297,9 @@ export async function run({ ext = EXT, only, quiet } = {}) {
       if (only && !name.includes(only)) continue;
       const bad = [];
       const ok = (what, passed) => { checks++; if (!passed) bad.push(what); };
+      const before = submissions(t).length;
       try { await test(t, ok); } catch (e) { bad.push(String(e.message || e)); }
+      ok('contacted the submission service', submissions(t).length === before);
       if (!quiet) console.log(bad.length ? 'FAIL' : 'pass', name, bad.length ? '- ' + bad.join('; ') : '');
       if (bad.length) failures.push(name);
     }

@@ -74,10 +74,10 @@ function serialized(work) {
   return write;
 }
 
-function setChannel({ id, name, handle, video }, state) {
+function setChannel({ id, name, handle }, state) {
   return serialized(async () => {
     const { channels = {} } = await chrome.storage.local.get('channels');
-    if (state) channels[id] = { name, handle, video, state, at: Date.now() };
+    if (state) channels[id] = { name, handle, state, at: Date.now() };
     else delete channels[id];
     const { recent = {} } = await chrome.storage.local.get('recent');
     delete recent[id];
@@ -85,90 +85,16 @@ function setChannel({ id, name, handle, video }, state) {
   });
 }
 
-// ---------- Sending channels to the community list ----------
+// ---------- Upgrading ----------
 
-const REPORT_URL = 'https://api.aisloplist.com';
-const UNDO_WINDOW = 10000;
-const sending = new Map(); // channel id -> Promise
-
-function saveReport(id, report) {
-  return serialized(async () => {
-    const { reports = {} } = await chrome.storage.local.get('reports');
-    reports[id] = { ...report, at: Date.now() };
-    await save({ reports });
-  });
-}
-
-async function sendReport({ id, handle, video }) {
-  const { reports = {} } = await chrome.storage.local.get('reports');
-  if (reports[id]?.ok) return reports[id];
-  if ((await getList()).ids.has(id)) return { ok: true, message: 'Already on the list' };
-  if (!handle || !video) return { ok: false, message: 'This channel has no @handle, so it needs the form' };
-  const { username } = await chrome.storage.sync.get({ username: '' });
-  let res;
-  try {
-    res = await fetch(REPORT_URL, {
-      method: 'POST',
-      credentials: 'omit',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        channel_handle: handle,
-        video_url: `https://www.youtube.com/watch?v=${video}`,
-        username: username.trim() || 'Anonymous',
-      }),
-      signal: AbortSignal.timeout(20000),
-    });
-  } catch {
-    return { ok: false, message: 'Could not reach the community list' };
-  }
-  if (res.ok) return { ok: true, message: 'Sent for review' };
-  if (res.status === 409) return { ok: true, message: 'Already reported' };
-  const reason = {
-    403: 'The community list refused this connection',
-    429: 'Too many reports right now, try later',
-  }[res.status];
-  if (reason) return { ok: false, message: reason };
-  if (res.status >= 500) return { ok: false, message: 'The community list is offline, try later' };
-  const { message } = await res.json().catch(() => ({}));
-  return { ok: false, message: String(message || 'The community list rejected this').slice(0, 140) };
-}
-
-function report(channel) {
-  cancelReport(channel.id);
-  if (!sending.has(channel.id)) {
-    sending.set(channel.id, sendReport(channel)
-      .then(async (result) => { await saveReport(channel.id, result); return result; })
-      .finally(() => sending.delete(channel.id)));
-  }
-  return sending.get(channel.id);
-}
-
-// Automatic reports wait in storage until the Undo message has gone, so closing the
-// browser in between does not lose them.
-function editOutbox(change) {
-  return serialized(async () => {
-    const { outbox = {} } = await chrome.storage.local.get('outbox');
-    const before = JSON.stringify(outbox);
-    change(outbox);
-    if (JSON.stringify(outbox) !== before) await save({ outbox });
-  });
-}
-async function scheduleReport(channel) {
-  await editOutbox((o) => { o[channel.id] = { channel, due: Date.now() + UNDO_WINDOW }; });
-  setTimeout(sendDue, UNDO_WINDOW + 50);
-}
-function cancelReport(id) {
-  return editOutbox((o) => { delete o[id]; });
-}
-async function sendDue() {
-  await writes;
-  const { outbox = {} } = await chrome.storage.local.get('outbox');
-  for (const { channel, due } of Object.values(outbox)) {
-    if (due <= Date.now()) await report(channel).catch(() => {});
-    else setTimeout(sendDue, due - Date.now() + 50);
-  }
-}
-sendDue();
+// Versions before 2.3 could send channels to AiSList, from a worker called background.js. Do not
+// use that name again: after a manual update the browser can keep running its saved copy.
+// This clears the old switch, name, queue and history, which nothing reads any more. Your blocks
+// are kept.
+// Runs whenever this worker starts: browsers do not always announce an update, and another
+// device can sync the old switch back.
+chrome.storage.sync.remove(['autoReport', 'username']).catch(() => {});
+serialized(() => chrome.storage.local.remove(['outbox', 'reports'])).catch(() => {});
 
 // ---------- Counting ----------
 
@@ -195,7 +121,7 @@ function count(items) {
       stats.total[kind] = (stats.total[kind] || 0) + 1;
       // For the "Recently hidden" list. Your own blocks are already listed separately.
       if (channel && (kind === 'ai' || kind === 'community')) {
-        recent[channel.id] = { name: channel.name, handle: channel.handle, video: id, title, kind, n: (recent[channel.id]?.n || 0) + 1, at: Date.now() };
+        recent[channel.id] = { name: channel.name, handle: channel.handle, title, kind, n: (recent[channel.id]?.n || 0) + 1, at: Date.now() };
       }
     }
     for (const key of Object.keys(stats.days)) if (key < dayKey(30)) delete stats.days[key];
@@ -221,12 +147,6 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     getList().then((l) => reply(l.ids.has(msg.id)), () => reply(false));
   } else if (msg.type === 'setChannel') {
     setChannel(msg.channel, msg.state).then(() => reply(true), () => reply(false));
-  } else if (msg.type === 'report') {
-    report(msg.channel).then(reply, () => reply({ ok: false, message: 'Something went wrong' }));
-  } else if (msg.type === 'scheduleReport') {
-    scheduleReport(msg.channel).then(() => reply(true), () => reply(false));
-  } else if (msg.type === 'cancelReport') {
-    cancelReport(msg.id).then(() => reply(true), () => reply(false));
   } else if (msg.type === 'count') {
     count(msg.items).then(() => reply(true), () => reply(false));
   } else return false;
@@ -234,4 +154,4 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => { getList(); });
-chrome.runtime.onStartup.addListener(() => {}); // wakes this up so sendDue() runs
+chrome.runtime.onStartup.addListener(() => {}); // wakes this up, so the badge shows from the start
