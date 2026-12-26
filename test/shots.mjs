@@ -9,7 +9,6 @@ await t.popup.run((d) => chrome.storage.local.set(d), {
   stats: { total: { ai: 612, community: 655, mine: 17, shorts: 2310 }, days: { [key(0)]: { ai: 21, community: 16 }, [key(2)]: { ai: 80, community: 95 } } },
   recent: { UC1: { name: 'Dusty History Tales', kind: 'community', n: 6, at: 3 }, UC2: { name: 'Endless Sleep Rain', kind: 'ai', n: 1, at: 2 } },
   channels: { UC3: { name: 'Robo Recipes Daily', handle: '@example', state: 'block', at: 2 }, UC4: { name: 'My Favourite Animator', state: 'allow', at: 1 } },
-  reports: { UC3: { ok: true, message: 'Sent for review' } },
 });
 for (const [name, scheme, open] of [['menu-dark', 'dark', false], ['menu-open', 'dark', true]]) {
   await t.popup.cmd('Page.bringToFront');

@@ -9,7 +9,6 @@
   --on: light-dark(#5E8500, #A9D62B);
   --knob: light-dark(#FFFFFF, #171A0E);
   --action: light-dark(#446300, #C4EE4C);
-  --error: light-dark(#A8321A, #FF9C85);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -56,19 +55,13 @@ li { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
 li div { flex: 1; min-width: 0; }
 li strong { display: block; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 li small { display: block; color: var(--muted); font-size: 12px; line-height: 16px; }
-li small.bad { color: var(--error); }
-li button, li a {
+li button, #form {
   flex: none; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--action);
   font: 500 13px/18px system-ui, sans-serif; text-decoration: none; cursor: pointer;
 }
-:is(li button, li a):hover { background: var(--line); }
-li button:disabled { opacity: .5; cursor: default; }
+:is(li button, #form):hover { background: var(--line); }
+#form { display: inline-block; margin: 6px 0 12px -8px; }
 
-.field { display: block; padding: 6px 0; font-weight: 600; }
-.field input {
-  display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--off); border-radius: 8px;
-  background: var(--canvas); color: var(--text); font: inherit; font-weight: 400;
-}
 footer { padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 16px; }
 footer a { color: var(--action); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

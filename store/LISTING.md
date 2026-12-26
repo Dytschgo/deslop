@@ -22,7 +22,7 @@ YOU STAY IN CONTROL
 • Block a channel from any video with one click or Alt+Shift+B, and undo it if you change your mind
 
 HELP OTHERS
-Send a slop channel to the AiSList volunteers for review. This is optional, and nothing is sent unless you choose to.
+Found a slop channel nobody has listed? Deslop links to the form of the AiSList volunteers, so you can report it yourself. Deslop never sends reports.
 
 PRIVATE AND FREE
 No account, ads or analytics. Your blocks and counts stay in your browser. The code is open source: https://github.com/Dytschgo/deslop
@@ -64,18 +64,13 @@ Saves the user's switches, blocked and allowed channels, counts of hidden videos
 
 ```text
 www.youtube.com: the content scripts find video cards on the page, check whether YouTube labels them as made with AI, hide the ones the user filters out and add the Block slop button. The extension only works on this site.
-
-api.aisloplist.com: receives a report when the user chooses to send a channel to the community list for review. Automatic sending is off by default.
 ```
 
 **Remote code:** No. Everything that runs is in the package. The community list is a plain text file of channel IDs and is only used as data.
 
 **Data usage**
 
-Tick these two, because a report leaves the browser when the user sends one:
-
-- **Personally identifiable information**: the optional name on a report
-- **Website content**: the channel and example video in a report, and the video IDs checked with YouTube
+Tick **Website content**, because the IDs of videos on the page are checked with YouTube.
 
 Then read the three statements and tick them if you agree. They match how Deslop works: data is not sold, not used for unrelated purposes and not used for credit decisions.
 
@@ -92,7 +87,7 @@ Free, all regions. For a first try, set the visibility to **Private** and add te
 ## Test instructions
 
 ```text
-No account is needed. Open https://www.youtube.com/results?search_query=ai+generated+animals. Videos YouTube labels as made with AI and all Shorts are hidden. Open the toolbar menu and turn the switches off to see them again. Point at any video and press "Block slop" to hide its channel, then press Undo. Please do not press "Send to community" while testing, because reports go to real volunteers.
+No account is needed. Open https://www.youtube.com/results?search_query=ai+generated+animals. Videos YouTube labels as made with AI and all Shorts are hidden. Open the toolbar menu and turn the switches off to see them again. Point at any video and press "Block slop" to hide its channel, then press Undo. "Open AiSList form" only opens a public GitHub form. Please do not submit it while testing, because reports go to real volunteers.
 ```
 
 ## Making the files again

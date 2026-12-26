@@ -2,13 +2,13 @@
   "manifest_version": 3,
   "name": "Deslop: Hide Shorts and AI Slop",
   "short_name": "Deslop",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Cleans up YouTube: hides Shorts, videos labelled as made with AI, and AI slop channels marked by you or the community.",
   "permissions": [
     "storage"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "worker.js"
   },
   "action": {
     "default_popup": "popup.html",
@@ -51,8 +51,5 @@
     "32": "icons/32.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
-  },
-  "host_permissions": [
-    "https://api.aisloplist.com/*"
-  ]
+  }
 }
