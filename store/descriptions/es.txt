@@ -1,4 +1,4 @@
-Deslop oculta los Shorts y la basura de IA en YouTube, para que tu feed tenga vídeos que quizá quieras ver.
+Deslop para YouTube oculta los Shorts y la basura de IA, para que tu feed tenga vídeos que quizá quieras ver.
 
 QUÉ OCULTA
 • Shorts, en feeds, búsqueda y barra lateral
@@ -28,4 +28,4 @@ CONVIENE SABER
 • La etiqueta de YouTube también incluye vídeos reales con algo de IA. Si se oculta demasiado, desactiva «También animados o poco alterados»
 • Los vídeos nuevos aparecen alrededor de medio segundo más tarde, mientras se comprueban
 
-La lista de canales es de AiSList y se usa bajo CC BY-NC 4.0. Deslop no está afiliado a AiSList ni a YouTube.
+La lista de canales es de AiSList y se usa bajo CC BY-NC 4.0. Deslop no está afiliado a AiSList, ni a YouTube, ni a Google.

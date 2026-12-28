@@ -1,6 +1,6 @@
 <p align="center"><img src="deslop/icons/128.png" width="88" alt=""></p>
-<h1 align="center">Deslop</h1>
-<p align="center">Hides Shorts and AI slop on YouTube.<br>A free extension for Chrome, Edge and Brave.</p>
+<h1 align="center">Deslop for YouTube</h1>
+<p align="center">Hides Shorts and AI slop.<br>A free extension for Chrome, Edge and Brave.</p>
 <p align="center"><a href="https://github.com/Dytschgo/deslop/actions/workflows/test.yml"><img src="https://github.com/Dytschgo/deslop/actions/workflows/test.yml/badge.svg" alt="Test status"></a></p>
 
 **Without Deslop.** The red tags show what Deslop would hide, and why:
@@ -165,4 +165,4 @@ Set `BROWSER` to the browser's path if it is not found. The tests cannot reach Y
 
 Deslop's code is under the [MIT License](LICENSE). That does not cover the channel list, which has its own non-commercial license.
 
-The channel list is [AiSList](https://github.com/Override92/AiSList) by Override92 and its contributors, used under CC BY-NC 4.0 and downloaded when Deslop runs. Deslop is not affiliated with AiSList or YouTube.
+The channel list is [AiSList](https://github.com/Override92/AiSList) by Override92 and its contributors, used under CC BY-NC 4.0 and downloaded when Deslop runs. Deslop is not affiliated with AiSList, YouTube or Google.

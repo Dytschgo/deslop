@@ -1,4 +1,4 @@
-Deslop masque les Shorts et l’IA bas de gamme sur YouTube, pour que votre fil contienne des vidéos que vous pourriez avoir envie de regarder.
+Deslop pour YouTube masque les Shorts et l’IA bas de gamme, pour que votre fil contienne des vidéos que vous pourriez avoir envie de regarder.
 
 CE QUI EST MASQUÉ
 • Les Shorts, dans les fils, la recherche et le menu
@@ -28,4 +28,4 @@ BON À SAVOIR
 • Le signalement de YouTube concerne aussi de vraies vidéos avec un peu d’IA. Si trop de vidéos disparaissent, désactivez « Aussi animées ou légèrement modifiées »
 • Les nouvelles vidéos apparaissent environ une demi-seconde plus tard, le temps de les vérifier
 
-La liste des chaînes vient d’AiSList et est utilisée sous licence CC BY-NC 4.0. Deslop n’est affilié ni à AiSList ni à YouTube.
+La liste des chaînes vient d’AiSList et est utilisée sous licence CC BY-NC 4.0. Deslop n’est affilié ni à AiSList, ni à YouTube, ni à Google.

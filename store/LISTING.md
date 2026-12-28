@@ -1,13 +1,13 @@
 # Chrome Web Store listing
 
-Copy each part into the matching field of the [developer dashboard](https://chrome.google.com/webstore/devconsole). The title and short summary come from `manifest.json`.
+Copy each part into the matching field of the [developer dashboard](https://chrome.google.com/webstore/devconsole). The title and short summary come from the `name` and `description` texts in `deslop/_locales`.
 
 ## Store listing
 
 **Description**
 
 ```text
-Deslop hides Shorts and AI slop on YouTube, so your feed is made of videos you might want to watch.
+Deslop for YouTube hides Shorts and AI slop, so your feed is made of videos you might want to watch.
 
 WHAT IT HIDES
 • Shorts, in feeds, search and the sidebar
@@ -37,7 +37,7 @@ GOOD TO KNOW
 • YouTube's label also covers some real videos with a little AI in them. If too much is hidden, turn off "Animated or lightly altered too"
 • New videos appear about half a second later while they are checked
 
-The channel list is by AiSList, used under CC BY-NC 4.0. Deslop is not affiliated with AiSList or YouTube.
+The channel list is by AiSList, used under CC BY-NC 4.0. Deslop is not affiliated with AiSList, YouTube or Google.
 ```
 
 | Field | Value |

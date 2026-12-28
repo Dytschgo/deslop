@@ -1,4 +1,4 @@
-Deslop blendet Shorts und KI-Müll auf YouTube aus, damit in deinem Feed Videos stehen, die du vielleicht wirklich sehen willst.
+Deslop für YouTube blendet Shorts und KI-Müll aus, damit in deinem Feed Videos stehen, die du vielleicht wirklich sehen willst.
 
 WAS ES AUSBLENDET
 • Shorts, in Feeds, Suche und Seitenleiste
@@ -28,4 +28,4 @@ GUT ZU WISSEN
 • YouTubes Markierung trifft auch echte Videos mit etwas KI. Wird zu viel ausgeblendet, schalte „Auch animierte oder leicht veränderte“ aus
 • Neue Videos erscheinen etwa eine halbe Sekunde später, während sie geprüft werden
 
-Die Kanalliste stammt von AiSList und wird unter CC BY-NC 4.0 verwendet. Deslop gehört weder zu AiSList noch zu YouTube.
+Die Kanalliste stammt von AiSList und wird unter CC BY-NC 4.0 verwendet. Deslop gehört weder zu AiSList noch zu YouTube oder Google.
