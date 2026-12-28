@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Deslop: Hide Shorts and AI Slop",
+  "default_locale": "en",
+  "name": "__MSG_name__",
   "short_name": "Deslop",
-  "version": "2.3.0",
-  "description": "Cleans up YouTube: hides Shorts, videos labelled as made with AI, and AI slop channels marked by you or the community.",
+  "version": "2.4.0",
+  "description": "__MSG_description__",
   "permissions": [
     "storage"
   ],

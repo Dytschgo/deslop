@@ -22,6 +22,12 @@ const NONE = 0, DESCRIPTION_ONLY = 1, BADGED = 2;
 
 let settings = { ...DEFAULTS };
 let channels = {}; // your choices: channel id -> { name, handle, state: 'block' | 'allow' }
+let wordIn = () => undefined; // title -> the first of your words it contains
+let hasWords = false;
+function setWords(words = []) {
+  wordIn = wordMatcher(words);
+  hasWords = words.length > 0;
+}
 const root = document.documentElement;
 
 function applySettings() {
@@ -31,6 +37,9 @@ function applySettings() {
   root.toggleAttribute('data-yd-community', filtering && settings.community);
   root.toggleAttribute('data-yd-ai', filtering && settings.ai);
   root.toggleAttribute('data-yd-light', settings.light);
+  root.toggleAttribute('data-yd-dim', settings.dim);
+  // Only where YouTube picks the videos. In a search you may well want an old one.
+  root.toggleAttribute('data-yd-age', settings.age > 0 && (location.pathname === '/' || location.pathname === '/watch'));
 }
 
 // ---------- Looking up the label ----------
@@ -74,9 +83,16 @@ function channelOf(data) {
   return { id: link.browseId, name: owner.title?.runs?.[0]?.text || handle, handle };
 }
 
-// Asks for just the label and the channel: under 1 KB instead of about 57 KB.
+// When the video came out, or null if that is unknown, very recent or a running live stream.
+function dateOf(data) {
+  const text = findKey(data.contents, 'dateText')?.simpleText || '';
+  const day = /^started/i.test(text) ? null : text.match(/[A-Z][a-z]{2} \d{1,2}, \d{4}/)?.[0];
+  return day ? Date.parse(day) || null : null;
+}
+
+// Asks for just the label, the channel and the date: under 1 KB instead of about 57 KB.
 const LIGHT = 'contents.twoColumnWatchNextResults.results.results.contents' +
-  '(videoPrimaryInfoRenderer.badges,videoSecondaryInfoRenderer.owner.videoOwnerRenderer(title,navigationEndpoint)),' +
+  '(videoPrimaryInfoRenderer(badges,dateText),videoSecondaryInfoRenderer.owner.videoOwnerRenderer(title,navigationEndpoint)),' +
   'engagementPanels.engagementPanelSectionListRenderer.content.structuredDescriptionContentRenderer' +
   '.items.howThisWasMadeSectionViewModel.bodyHeader';
 let lightMisses = 0;
@@ -113,7 +129,7 @@ async function ask(id, extraHeaders) {
   if (!res.ok) return null;
   const data = await res.json();
   if (!findKey(data.contents, 'videoPrimaryInfoRenderer') && !findKey(data.contents, 'videoOwnerRenderer')) return null;
-  return { level: aiLevel(data), channel: channelOf(data) };
+  return { level: aiLevel(data), channel: channelOf(data), date: dateOf(data) };
 }
 
 let running = 0;
@@ -121,7 +137,7 @@ let pausedUntil = 0;
 let failuresInARow = 0;
 let pause = 5000;
 const queue = [];
-const lookups = new Map(); // id -> Promise<{ level, channel } | null>
+const lookups = new Map(); // id -> Promise<{ level, channel, date } | null>
 
 function pump() {
   if (Date.now() < pausedUntil) return;
@@ -155,7 +171,9 @@ function getInfo(id) {
       const key = 'v:' + id;
       const hit = (await chrome.storage.local.get(key))[key];
       // Labels can be added later, so re-check unlabelled videos after a few days.
-      if (hit?.at && Date.now() - hit.at < (hit.level ? 90 : 3) * DAY) return hit;
+      // Answers saved before 2.4 have no date.
+      const complete = hit && (!settings.age || 'date' in hit);
+      if (complete && Date.now() - hit.at < (hit.level ? 90 : 3) * DAY) return hit;
       return new Promise((resolve) => { queue.push({ id, resolve }); pump(); });
     })());
   }
@@ -182,11 +200,11 @@ function sendTally() {
   if (tally.length) chrome.runtime.sendMessage({ type: 'count', items: tally }).catch(() => {});
   tally = [];
 }
-function countHidden(id, kind, card, channel) {
+function countHidden(id, kind, card, channel, word) {
   if (tallied.has(id)) return;
   tallied.add(id);
-  const title = card?.querySelector('#video-title, h3')?.textContent.trim().slice(0, 100);
-  tally.push({ id, kind, title, channel });
+  const title = card && titleOf(card).slice(0, 100);
+  tally.push({ id, kind, title, channel, word });
   tallyTimer ??= setTimeout(sendTally, 1000);
 }
 addEventListener('pagehide', sendTally);
@@ -194,6 +212,8 @@ addEventListener('pagehide', sendTally);
 // ---------- Watching the page ----------
 
 const cardIds = new WeakMap();
+const cardTitles = new WeakMap(); // the title each card was judged by
+const titleOf = (card) => card.querySelector('#video-title, h3')?.textContent.trim() || '';
 
 // Channels you allowed or subscribe to are shown whatever their label. Your own block wins.
 async function isGreenlit(channelId, videoId) {
@@ -212,14 +232,49 @@ function knownChannel(card, videoId) {
 }
 
 // Decides from the channel alone. Returns null when only the video's label can tell.
-async function judgeChannel(channel, videoId) {
+async function judgeChannel(channel, videoId, word) {
   const mine = channels[channel.id]?.state;
   if (mine === 'block') return { by: 'mine' };
   if (mine === 'allow') return {};
+  if (word) return { by: 'words', word };
   if (settings.community && await isListed(channel.id)) {
     return await isGreenlit(channel.id, videoId) ? {} : { by: 'community' };
   }
   return null;
+}
+
+// Everything known about a video: { by, word, level, aged, channel }, or null if YouTube did not answer.
+async function decide(id, known, title = '') {
+  const word = wordIn(title);
+  let channel = known;
+  let info;
+  if (!channel && word) { // you may have allowed the channel
+    info = await getInfo(id);
+    channel = info?.channel;
+  }
+  let verdict = channel ? await judgeChannel(channel, id, word) : word && { by: 'words', word };
+  if (!verdict) {
+    info = await getInfo(id);
+    if (!info) return null;
+    channel = info.channel || channel;
+    verdict = (channel && await judgeChannel(channel, id, word)) || { level: info.level };
+    if (verdict.level && channel && await isGreenlit(channel.id, id)) verdict = {};
+  }
+  let aged = false;
+  if (settings.age && !verdict.by && channels[channel?.id]?.state !== 'allow') {
+    info ??= await getInfo(id);
+    aged = !!info?.date && info.date < Date.now() - settings.age * DAY;
+  }
+  return { ...verdict, aged, channel };
+}
+
+// Which filter hides it: 'mine', 'words', 'community', 'ai' or nothing. Age is separate: old is not slop.
+function slopKind({ by, level }) {
+  if (by) return by;
+  return settings.ai && (level === BADGED || (level === DESCRIPTION_ONLY && settings.light)) ? 'ai' : undefined;
+}
+function reasonText(kind, word) {
+  return kind === 'words' ? say('whyWord', word) : say({ mine: 'whyMine', community: 'whyCommunity', ai: 'whyAi', old: 'whyOld' }[kind]);
 }
 
 const latest = new WeakMap(); // card -> its newest check
@@ -230,29 +285,20 @@ async function judge(card) {
   // A slow older check must not overwrite a newer one, such as the one after you block.
   const check = {};
   latest.set(card, check);
-  let channel = knownChannel(card, id);
-  let verdict = channel && await judgeChannel(channel, id);
-  if (!verdict) {
-    const info = await getInfo(id);
-    if (!info) {
-      if (latest.get(card) !== check) return;
-      if (cardIds.get(card) === id) card.setAttribute('data-yd-checked', '');
-      return retryLater(card, id);
-    }
-    channel = info.channel || channel;
-    verdict = (channel && await judgeChannel(channel, id)) || { level: info.level };
-    if (verdict.level && channel && await isGreenlit(channel.id, id)) verdict = {};
-  }
+  const title = titleOf(card);
+  cardTitles.set(card, title);
+  const verdict = await decide(id, knownChannel(card, id), title);
   // YouTube reuses card elements, so make sure it still shows the same video.
   if (cardIds.get(card) !== id || latest.get(card) !== check) return;
-  const { by, level } = verdict;
-  const set = (name, value) => value ? card.setAttribute(name, value) : card.removeAttribute(name);
-  set('data-yd-level', level);
-  set('data-yd-channel', by);
   card.setAttribute('data-yd-checked', '');
-  if (!root.hasAttribute('data-yd-channels')) return;
-  if (by) countHidden(id, by, card, channel);
-  else if (settings.ai && (level === BADGED || (level === DESCRIPTION_ONLY && settings.light))) countHidden(id, 'ai', card, channel);
+  if (!verdict) return retryLater(card, id);
+  const kind = slopKind(verdict);
+  const set = (name, value) => value ? card.setAttribute(name, value) : card.removeAttribute(name);
+  set('data-yd-level', verdict.level);
+  set('data-yd-channel', verdict.by);
+  set('data-yd-aged', verdict.aged && 'true');
+  set('data-yd-why', kind ? reasonText(kind, verdict.word) : verdict.aged && reasonText('old')); // shown when dimmed
+  if (kind && root.hasAttribute('data-yd-channels')) countHidden(id, kind, card, verdict.channel, verdict.word);
 }
 
 const attempts = new Map(); // video id -> failed tries
@@ -269,7 +315,11 @@ function videoIdOf(card) {
   if (!href) return null;
   if (href.startsWith('/shorts/')) return href.match(/^\/shorts\/([\w-]{11})/)?.[1] || null;
   const params = new URLSearchParams(href.slice(href.indexOf('?')));
-  return params.has('list') ? null : params.get('v'); // skip playlists and mixes
+  const id = params.get('v');
+  if (!params.has('list')) return id;
+  // Skip playlists and mixes. But YouTube also links single music videos with a radio attached;
+  // page.js can tell those apart, because only they carry the video's own id.
+  return params.get('list') === 'RD' + id && knownChannel(card, id) ? id : null;
 }
 
 const judged = new WeakSet();
@@ -284,15 +334,19 @@ const nearScreen = new IntersectionObserver((entries) => {
 
 function scan() {
   applySettings();
+  noticeVideo();
   updateWatchButton();
   if (!root.hasAttribute('data-yd-channels')) return;
   for (const el of document.querySelectorAll(CARDS)) {
     if (el.parentElement?.closest(CARDS)) continue; // only the outermost card
     const id = videoIdOf(el);
-    if (cardIds.get(el) === id) continue;
+    if (cardIds.get(el) === id) {
+      // YouTube can fill in the title after the link.
+      if (hasWords && judged.has(el) && cardTitles.get(el) !== titleOf(el)) judge(el).catch(() => {});
+      continue;
+    }
     cardIds.set(el, id);
-    el.removeAttribute('data-yd-level');
-    el.removeAttribute('data-yd-channel');
+    for (const name of ['level', 'channel', 'aged', 'why']) el.removeAttribute('data-yd-' + name);
     judged.delete(el);
     nearScreen.unobserve(el);
     el.toggleAttribute('data-yd-checked', !id); // ads and playlists have nothing to check
@@ -337,25 +391,25 @@ function showToast(text, ...actions) {
 
 async function saveChannel(channel, state) {
   const ok = await chrome.runtime.sendMessage({ type: 'setChannel', channel, state }).catch(() => false);
-  if (!ok) showToast('Could not save that. Refresh the page and try again.');
+  if (!ok) showToast(say('saveFailed'));
   return ok;
 }
 
 async function markChannel(videoId, known, byKeyboard) {
   const channel = known || (await getInfo(videoId).catch(() => null))?.channel;
-  if (!channel) return showToast('Could not find the channel for this video.');
+  if (!channel) return showToast(say('noChannel'));
   const before = channels[channel.id]?.state;
   if (!await saveChannel(channel, 'block')) return;
-  const actions = [['Undo', () => saveChannel(channel, before)]];
-  if (!await isListed(channel.id)) actions.push(['Open AiSList form', REPORT_FORM]);
-  showToast(`Blocked ${channel.name}`, ...actions);
+  const actions = [[say('undo'), () => saveChannel(channel, before)]];
+  if (!await isListed(channel.id)) actions.push([say('openForm'), REPORT_FORM]);
+  showToast(say('blocked', channel.name), ...actions);
   // The focused video just vanished, so put keyboard users on Undo.
   if (byKeyboard) toast.querySelector('button')?.focus();
 }
 
 // One floating button that follows the hovered video, so YouTube's own cards stay untouched.
-const hoverButton = make('button', 'yd-mark', 'Block slop');
-hoverButton.title = 'Hide everything from this channel (Alt+Shift+B)';
+const hoverButton = make('button', 'yd-mark', say('blockSlop'));
+hoverButton.title = say('blockHint');
 hoverButton.tabIndex = -1; // keyboard users have the shortcut
 let hovered;
 let quietUntil = 0;
@@ -418,22 +472,74 @@ watchButton.addEventListener('click', async () => {
   const { channel } = await getInfo(id);
   // A channel on the community list needs an explicit exception; otherwise just forget it.
   const state = await isListed(channel.id) ? 'allow' : undefined;
-  if (await saveChannel(channel, state)) showToast(`${channel.name} will show up again`);
+  if (await saveChannel(channel, state)) showToast(say('unblocked', channel.name));
 });
+// Says why at the top of the page, for videos you reach through a link or autoplay.
+const note = make('div', 'yd-note');
+note.setAttribute('role', 'status');
 async function updateWatchButton() {
-  const id = location.pathname === '/watch' && new URLSearchParams(location.search).get('v');
+  const id = watchedId();
   const owner = id && document.querySelector('ytd-watch-metadata #owner');
-  if (!owner) return watchButton.remove();
-  const info = await getInfo(id).catch(() => null);
-  if (!info?.channel || !location.search.includes(id)) return watchButton.remove();
-  const mine = channels[info.channel.id]?.state;
-  const blocked = mine === 'block' ||
-    (settings.community && await isListed(info.channel.id) && !await isGreenlit(info.channel.id, id));
-  const text = blocked ? 'Unblock' : 'Block slop';
+  const clear = () => { watchButton.remove(); note.remove(); };
+  if (!owner) return clear();
+  const verdict = await decide(id).catch(() => null);
+  if (watchedId() !== id) return; // the next page has its own check
+  if (!verdict?.channel) return clear();
+  const blocked = verdict.by === 'mine' || verdict.by === 'community';
+  const text = say(blocked ? 'unblock' : 'blockSlop');
   watchButton.dataset.video = id;
   watchButton.dataset.blocked = blocked;
   if (watchButton.textContent !== text) watchButton.textContent = text;
   if (watchButton.parentElement !== owner) owner.append(watchButton);
+
+  const kind = settings.warn && slopKind(verdict);
+  if (!kind) return note.remove();
+  const why = say({ mine: 'noteMine', community: 'noteCommunity', ai: 'noteAi' }[kind]);
+  if (note.textContent !== why) note.textContent = why;
+  const page = owner.closest('ytd-watch-metadata');
+  if (note.parentElement !== page) page.prepend(note);
+}
+
+// ---------- Skipping AI videos in autoplay ----------
+
+const watchedId = () => (location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : null);
+let lastVideo;
+let endedAt = 0;
+document.addEventListener('ended', (e) => { if (e.target.localName === 'video') endedAt = Date.now(); }, true);
+// A click or a key press means you chose the next video yourself.
+for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, (e) => { if (e.isTrusted) endedAt = 0; }, true);
+
+function noticeVideo() {
+  const id = watchedId();
+  if (id === lastVideo) return;
+  const from = lastVideo;
+  const autoplayed = from && id && Date.now() - endedAt < 20000;
+  lastVideo = id;
+  endedAt = 0;
+  // Playlists play in the order you or their maker chose.
+  if (autoplayed && settings.skip && !new URLSearchParams(location.search).has('list')) skipSlop(id, from).catch(() => {});
+}
+
+async function skipSlop(id, from) {
+  const verdict = await decide(id);
+  if (!verdict || !slopKind(verdict)) return;
+  const tried = new Set([id, from]);
+  for (let round = 0; round < 10; round++) { // the suggestions may still be loading
+    for (const card of document.querySelectorAll(CARDS)) {
+      const next = !card.parentElement?.closest(CARDS) && card.isConnected && videoIdOf(card);
+      const link = next && card.querySelector('a[href^="/watch?"]:not([href*="list="])');
+      if (!link || tried.has(next)) continue;
+      if (tried.size > 20) return;
+      tried.add(next);
+      const other = await decide(next, knownChannel(card, next), titleOf(card));
+      if (watchedId() !== id) return; // you moved on
+      if (!other || slopKind(other) || other.aged || videoIdOf(card) !== next) continue;
+      link.click();
+      return showToast(say('skipped'), [say('goBack'), () => history.back()]);
+    }
+    await new Promise((done) => { setTimeout(done, 500); });
+    if (watchedId() !== id) return;
+  }
 }
 
 // ---------- Start ----------
@@ -451,17 +557,20 @@ function rejudgeAll() {
 }
 
 applySettings();
-Promise.all([chrome.storage.sync.get(DEFAULTS), chrome.storage.local.get('channels')]).then(([s, l]) => {
+Promise.all([chrome.storage.sync.get(DEFAULTS), chrome.storage.local.get(['channels', 'words'])]).then(([s, l]) => {
   settings = s;
   channels = l.channels || {};
+  setWords(l.words);
   scan();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync') {
     for (const k in changes) settings[k] = changes[k].newValue ?? DEFAULTS[k];
+    if (changes.age) lookups.clear(); // some answers may lack the date
     scan();
     rejudgeAll();
-  } else if (changes.channels || changes.communityInfo) {
+  } else if (changes.channels || changes.communityInfo || changes.words) {
+    if (changes.words) setWords(changes.words.newValue);
     if (changes.channels) channels = changes.channels.newValue || {};
     if (changes.communityInfo) listed.clear();
     rejudgeAll();

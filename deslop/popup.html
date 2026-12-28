@@ -6,32 +6,47 @@
 <header class="hero">
   <h1 class="brand">Deslop <small id="recent"></small></h1>
   <div id="total">0</div>
-  <p id="caption">slop videos blocked</p>
+  <p><span id="caption"></span><a id="recap" href="recap.html" target="_blank" data-say="recapLink"></a></p>
 </header>
 <svg class="drip" viewBox="0 0 348 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h348v6c-8 0-10 4-10 10a8 8 0 0 1-16 0c0-6-3-9-9-9H214c-8 0-10 4-10 9v7a9 9 0 0 1-18 0v-5c0-7-3-11-10-11h-8c-6 0-8 3-8 7a7 7 0 0 1-14 0c0-4-3-7-8-7H62c-7 0-9 4-9 10v5a8 8 0 0 1-16 0v-6c0-6-3-9-9-9H0Z"/></svg>
 <main>
-  <label class="row"><span><b>Hide Shorts</b><small>In feeds, search and the sidebar</small></span><output id="n-shorts"></output><input type="checkbox" role="switch" id="shorts"></label>
-  <label class="row"><span><b>Hide AI videos</b><small>Labelled by YouTube as made with AI</small></span><output id="n-ai"></output><input type="checkbox" role="switch" id="ai"></label>
-  <label class="row sub"><span><b>Animated or lightly altered too</b><small>AI is only mentioned in the description</small></span><output></output><input type="checkbox" role="switch" id="light"></label>
-  <label class="row"><span><b>Hide community-listed</b><small id="status">Downloading the list…</small></span><output id="n-community"></output><input type="checkbox" role="switch" id="community"></label>
-  <label class="row"><span><b>Let my subscriptions through</b><small>Even when they are labelled or listed as AI</small></span><output></output><input type="checkbox" role="switch" id="subscribed"></label>
+  <label class="row"><span><b data-say="shorts"></b><small data-say="shortsNote"></small></span><output id="n-shorts"></output><input type="checkbox" role="switch" id="shorts"></label>
+  <label class="row"><span><b data-say="ai"></b><small data-say="aiNote"></small></span><output id="n-ai"></output><input type="checkbox" role="switch" id="ai"></label>
+  <label class="row sub"><span><b data-say="light"></b><small data-say="lightNote"></small></span><output></output><input type="checkbox" role="switch" id="light"></label>
+  <label class="row"><span><b data-say="community"></b><small id="status" data-say="listLoading"></small></span><output id="n-community"></output><input type="checkbox" role="switch" id="community"></label>
+  <label class="row"><span><b data-say="subscribed"></b><small data-say="subscribedNote"></small></span><output></output><input type="checkbox" role="switch" id="subscribed"></label>
+  <label class="row pick"><span><b data-say="age"></b><small data-say="ageNote"></small></span><select id="age"></select></label>
 
+  <details id="wording">
+    <summary><b data-say="words"></b> <span id="words-count"></span></summary>
+    <p class="hint" data-say="wordsNote"></p>
+    <form id="add-word"><input id="word" maxlength="60" autocomplete="off" data-say-hint="wordHint" data-say-label="wordHint"><button data-say="add"></button></form>
+    <p class="hint" id="words-full" role="status" hidden></p>
+    <ul id="words"></ul>
+  </details>
+  <details id="more">
+    <summary><b data-say="more"></b></summary>
+    <label class="row"><span><b data-say="dim"></b><small data-say="dimNote"></small></span><output></output><input type="checkbox" role="switch" id="dim"></label>
+    <label class="row"><span><b data-say="warn"></b><small data-say="warnNote"></small></span><output></output><input type="checkbox" role="switch" id="warn"></label>
+    <label class="row"><span><b data-say="skip"></b><small data-say="skipNote"></small></span><output></output><input type="checkbox" role="switch" id="skip"></label>
+  </details>
   <details id="hidden">
-    <summary>Recently hidden <span id="hidden-count"></span></summary>
-    <p class="hint" id="hidden-empty">Nothing yet. Channels Deslop hides show up here, so you can let one back in.</p>
+    <summary><b data-say="hidden"></b> <span id="hidden-count"></span></summary>
+    <p class="hint" id="hidden-empty" data-say="hiddenEmpty"></p>
     <ul></ul>
   </details>
   <details id="mine">
-    <summary>Your channels <span id="mine-count"></span></summary>
-    <p class="hint" id="empty">Hover over a video on YouTube and press Block slop, or press Alt+Shift+B on a focused video. The channel shows up here.</p>
+    <summary><b data-say="mine"></b> <span id="mine-count"></span></summary>
+    <p class="hint" id="empty" data-say="mineEmpty"></p>
     <ul></ul>
+    <a class="action" id="backup" href="backup.html" target="_blank" data-say="backupLink"></a>
   </details>
   <details id="reporting">
-    <summary>Report to AiSList</summary>
-    <p class="hint">Deslop does not send reports. That stays off until AiSList has documented and approved it. You can fill in their form on GitHub yourself, with the channel, a reason and a video as evidence. Only report channels that mostly post AI content, not ones you just dislike.</p>
-    <a id="form" target="_blank" rel="noopener noreferrer">Open the AiSList form</a>
+    <summary><b data-say="report"></b></summary>
+    <p class="hint" data-say="reportNote"></p>
+    <a class="action" id="form" target="_blank" rel="noopener noreferrer" data-say="openFormMenu"></a>
   </details>
-  <footer>Community list by <a href="https://aisloplist.com" target="_blank">AiSList</a>, CC BY-NC 4.0. <a href="https://github.com/Dytschgo/deslop/blob/main/PRIVACY.md" target="_blank">Privacy</a></footer>
+  <footer><span data-say="listBy"></span> <a href="https://aisloplist.com" target="_blank">AiSList</a>, CC BY-NC 4.0. <a href="https://github.com/Dytschgo/deslop/blob/main/PRIVACY.md" target="_blank" data-say="privacy"></a></footer>
 </main>
 <script src="common.js"></script>
 <script src="popup.js"></script>

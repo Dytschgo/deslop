@@ -1,6 +1,6 @@
 # Deslop privacy policy
 
-Last updated: 26 December 2026
+Last updated: 28 December 2026
 
 Deslop is a free browser extension that hides Shorts and AI-made videos on YouTube. It has no server, no account, no ads and no analytics. The developer receives no data from it.
 
@@ -9,9 +9,9 @@ Deslop is a free browser extension that hides Shorts and AI-made videos on YouTu
 Deslop saves these on your device:
 
 - your switches
-- the channels you blocked or allowed
+- the channels you blocked or allowed, and the words you hide
 - counts of hidden videos, and up to 40 recently hidden channels with the title of one video
-- which videos were already checked, so they are not checked again
+- which videos were already checked, with their channel and date, so they are not checked again
 - the channels you subscribe to, read from your own YouTube pages, so they are not hidden
 - a copy of the community list
 
@@ -21,11 +21,15 @@ Your switches use the browser's sync storage. If browser sync is on, your browse
 
 | Sent to | What | When | Why |
 | --- | --- | --- | --- |
-| YouTube | The IDs of videos on the page you are viewing | While you browse YouTube with Deslop on | To find out whether YouTube labels them as made with AI, and which channel they belong to. Sent without your YouTube login. |
+| YouTube | The IDs of videos on the page you are viewing | While you browse YouTube with Deslop on | To find out whether YouTube labels them as made with AI, which channel they belong to and when they came out. Sent without your YouTube login. |
 | YouTube | Requests for your subscriptions page and, if needed, a video's page | When a channel is about to be hidden and **Let my subscriptions through** is on | To avoid hiding channels you subscribe to. Sent with your YouTube login, as when you open those pages yourself. |
 | GitHub | A download request with no information about you or what you watch | About twice a day | To update the community list. |
 
 As with any internet request, these services can see your IP address. They handle what they receive under their own policies: [YouTube](https://policies.google.com/privacy) and [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Files you save
+
+A backup holds your blocked and allowed channels, your words and your switches. The weekly recap is a picture with counts only. Both are made on your device and saved only when you press the button. Deslop does not send them anywhere.
 
 ## Reporting a channel
 

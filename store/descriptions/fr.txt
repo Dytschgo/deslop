@@ -1,0 +1,31 @@
+Deslop masque les Shorts et l’IA bas de gamme sur YouTube, pour que votre fil contienne des vidéos que vous pourriez avoir envie de regarder.
+
+CE QUI EST MASQUÉ
+• Les Shorts, dans les fils, la recherche et le menu
+• Les vidéos que YouTube signale comme créées par IA
+• Les chaînes d’AiSList, une liste communautaire vérifiée par des bénévoles
+• Les chaînes que vous bloquez vous-même
+• Les vidéos dont le titre contient des mots que vous choisissez
+• Les vidéos plus anciennes, si vous ne voulez que des nouveautés
+
+VOUS GARDEZ LE CONTRÔLE
+• Chaque filtre a son propre réglage
+• Les chaînes auxquelles vous êtes abonné restent visibles, même si elles sont signalées ou listées
+• « Masquées récemment » montre ce qui a été masqué et pourquoi. « Autoriser » rétablit une chaîne
+• Vous préférez voir ce qui a été repéré ? Estompez les vidéos au lieu de les masquer
+• Un message s’affiche quand un lien ouvre une vidéo IA, et la lecture automatique peut passer l’IA
+• Sauvegardez vos blocages et vos mots dans un fichier
+• Bloquez une chaîne depuis une vidéo en un clic ou avec Alt+Maj+B, et annulez si vous changez d’avis
+
+AIDEZ LES AUTRES
+Vous avez trouvé une chaîne que personne n’a listée ? Deslop donne le lien du formulaire des bénévoles d’AiSList, pour que vous puissiez la signaler. Deslop n’envoie jamais de signalement.
+
+PRIVÉ ET GRATUIT
+Ni compte, ni publicité, ni statistiques d’utilisation. Vos blocages et vos chiffres restent dans votre navigateur. Le code est ouvert : https://github.com/Dytschgo/deslop
+
+BON À SAVOIR
+• Une vidéo que YouTube n’a pas signalée et que personne n’a listée peut encore passer
+• Le signalement de YouTube concerne aussi de vraies vidéos avec un peu d’IA. Si trop de vidéos disparaissent, désactivez « Aussi animées ou légèrement modifiées »
+• Les nouvelles vidéos apparaissent environ une demi-seconde plus tard, le temps de les vérifier
+
+La liste des chaînes vient d’AiSList et est utilisée sous licence CC BY-NC 4.0. Deslop n’est affilié ni à AiSList ni à YouTube.

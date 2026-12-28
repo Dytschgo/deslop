@@ -1,15 +1,20 @@
 const box = (k) => document.getElementById(k);
 const num = (n) => (n || 0).toLocaleString();
 
+translatePage();
+
 // ---------- Settings ----------
+
+box('age').append(...AGES.map((days) => new Option(say('age' + days), days)));
 
 chrome.storage.sync.get(DEFAULTS).then((settings) => {
   const syncSub = () => { box('light').disabled = !box('ai').checked; };
   for (const k in DEFAULTS) {
     const el = box(k);
-    el.checked = settings[k];
+    const key = typeof DEFAULTS[k] === 'number' ? 'value' : 'checked';
+    el[key] = settings[k];
     el.addEventListener('change', () => {
-      chrome.storage.sync.set({ [k]: el.checked });
+      chrome.storage.sync.set({ [k]: key === 'value' ? Number(el.value) : el.checked });
       syncSub();
     });
   }
@@ -20,23 +25,12 @@ box('form').href = REPORT_FORM;
 
 // ---------- Counts ----------
 
-const slop = (c = {}) => (c.ai || 0) + (c.community || 0) + (c.mine || 0);
-
-function lastDays(n) {
-  return Array.from({ length: n }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  });
-}
-
 function renderStats({ total = {}, days = {} } = {}) {
-  const all = slop(total);
-  const [today] = lastDays(1);
-  const week = lastDays(7).reduce((sum, d) => sum + slop(days[d]), 0);
+  const all = slopIn(total);
+  const week = Array.from({ length: 7 }, (_, i) => slopIn(days[dayKey(i)])).reduce((a, b) => a + b);
   box('total').textContent = num(all);
-  box('caption').textContent = all === 1 ? 'slop video blocked' : 'slop videos blocked';
-  box('recent').textContent = all ? `${num(slop(days[today]))} today, ${num(week)} this week` : 'Open YouTube to start';
+  box('caption').textContent = sayCount('caption', all);
+  box('recent').textContent = all ? say('recent', num(slopIn(days[dayKey()])), num(week)) : say('start');
   for (const k of ['shorts', 'ai', 'community']) box('n-' + k).textContent = total[k] ? num(total[k]) : '';
 }
 
@@ -55,9 +49,9 @@ function row([id, c]) {
   const name = document.createElement('strong');
   const note = document.createElement('small');
   name.textContent = name.title = c.name || c.handle || id;
-  note.textContent = c.state === 'allow' ? 'Always shown' : 'Blocked for you';
+  note.textContent = say(c.state === 'allow' ? 'always' : 'blockedForYou');
   text.append(name, note);
-  li.append(text, button(c.state === 'allow' ? 'Remove' : 'Unblock', () =>
+  li.append(text, button(say(c.state === 'allow' ? 'remove' : 'unblock'), () =>
     chrome.runtime.sendMessage({ type: 'setChannel', channel: { id } })));
   return li;
 }
@@ -68,23 +62,57 @@ function hiddenRow([id, c]) {
   const name = document.createElement('strong');
   const note = document.createElement('small');
   name.textContent = name.title = c.name || c.handle || id;
-  note.textContent = `${c.kind === 'ai' ? 'Labelled by YouTube' : 'Community list'}, ${c.n} ${c.n === 1 ? 'video' : 'videos'}`;
+  note.textContent = `${say({ ai: 'byAi', words: 'byWord' }[c.kind] || 'byCommunity', c.word)}, ${sayCount('videos', c.n, num(c.n))}`;
   if (c.title) note.title = c.title;
   text.append(name, note);
-  const allow = button('Allow', () => chrome.runtime.sendMessage({ type: 'setChannel', state: 'allow', channel: { id, ...c } }));
-  allow.title = 'Always show this channel';
+  const allow = button(say('allow'), () => chrome.runtime.sendMessage({ type: 'setChannel', state: 'allow', channel: { id, ...c } }));
+  allow.title = say('allowHint');
   li.append(text, allow);
   return li;
 }
 
+// ---------- Your words ----------
+
+let words = [];
+function renderWords() {
+  box('words-count').textContent = words.length || '';
+  box('words-full').hidden = true;
+  box('words').replaceChildren(...words.toReversed().map((word) => {
+    const li = document.createElement('li');
+    const name = document.createElement('strong');
+    name.textContent = name.title = word;
+    const text = document.createElement('div');
+    text.append(name);
+    const remove = button(say('remove'), () => chrome.runtime.sendMessage({ type: 'setWord', word, keep: false }));
+    remove.setAttribute('aria-label', say('removeWord', word));
+    li.append(text, remove);
+    return li;
+  }));
+}
+box('add-word').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const word = cleanWord(box('word').value);
+  // Without a letter or a number it would match far too much.
+  if (!/[\p{L}\p{N}]/u.test(word)) return;
+  if (words.length >= MAX_WORDS) {
+    box('words-full').textContent = say('wordsFull', MAX_WORDS);
+    box('words-full').hidden = false;
+    return;
+  }
+  if (await chrome.runtime.sendMessage({ type: 'setWord', word, keep: true })) box('word').value = '';
+});
+
 async function render() {
-  const { channels = {}, recent = {}, communityInfo, stats } =
-    await chrome.storage.local.get(['channels', 'recent', 'communityInfo', 'stats']);
+  const { channels = {}, recent = {}, communityInfo, stats, words: saved = [] } =
+    await chrome.storage.local.get(['channels', 'recent', 'communityInfo', 'stats', 'words']);
+  words = saved;
+  renderWords();
   renderStats(stats);
   if (communityInfo) {
     const today = new Date(communityInfo.updated).toDateString() === new Date().toDateString();
-    box('status').textContent = `${num(communityInfo.count)} channels, updated ${
-      today ? 'today' : new Date(communityInfo.updated).toLocaleDateString()}`;
+    const count = num(communityInfo.count);
+    box('status').textContent = today ? say('listToday', count)
+      : say('listDate', count, new Date(communityInfo.updated).toLocaleDateString());
   }
   const mine = Object.entries(channels).sort((a, b) => b[1].at - a[1].at);
   box('mine-count').textContent = mine.length || '';

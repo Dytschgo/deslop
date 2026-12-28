@@ -1,0 +1,31 @@
+Deslop blendet Shorts und KI-Müll auf YouTube aus, damit in deinem Feed Videos stehen, die du vielleicht wirklich sehen willst.
+
+WAS ES AUSBLENDET
+• Shorts, in Feeds, Suche und Seitenleiste
+• Videos, die YouTube als KI-Inhalt markiert
+• Kanäle auf AiSList, einer von Freiwilligen geprüften Community-Liste
+• Kanäle, die du selbst blockierst
+• Videos mit Wörtern im Titel, die du festlegst
+• Ältere Videos, wenn du nur neue willst
+
+DU BESTIMMST
+• Jeder Filter hat seinen eigenen Schalter
+• Kanäle, die du abonniert hast, bleiben sichtbar, auch wenn sie markiert oder gelistet sind
+• „Kürzlich ausgeblendet“ zeigt, was weg ist und warum. Mit „Erlauben“ holst du einen Kanal zurück
+• Du willst sehen, was erkannt wurde? Dunkle Videos ab, statt sie auszublenden
+• Ein Hinweis erscheint, wenn ein Link zu einem KI-Video führt, und Autoplay kann KI überspringen
+• Sichere deine Blockierungen und Wörter in einer Datei
+• Blockiere einen Kanal direkt am Video mit einem Klick oder Alt+Umschalt+B, und mach es bei Bedarf rückgängig
+
+HILF ANDEREN
+Einen Slop-Kanal gefunden, den noch niemand gelistet hat? Deslop verlinkt das Formular der AiSList-Freiwilligen, damit du ihn selbst melden kannst. Deslop sendet nie Meldungen.
+
+PRIVAT UND KOSTENLOS
+Kein Konto, keine Werbung, keine Analyse. Deine Blockierungen und Zahlen bleiben in deinem Browser. Der Code ist offen: https://github.com/Dytschgo/deslop
+
+GUT ZU WISSEN
+• Slop, den YouTube nicht markiert und niemand gelistet hat, kann durchkommen
+• YouTubes Markierung trifft auch echte Videos mit etwas KI. Wird zu viel ausgeblendet, schalte „Auch animierte oder leicht veränderte“ aus
+• Neue Videos erscheinen etwa eine halbe Sekunde später, während sie geprüft werden
+
+Die Kanalliste stammt von AiSList und wird unter CC BY-NC 4.0 verwendet. Deslop gehört weder zu AiSList noch zu YouTube.

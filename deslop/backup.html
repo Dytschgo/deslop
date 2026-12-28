@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Deslop</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="page.css">
+<h1 data-say="backupTitle"></h1>
+<p data-say="backupNote"></p>
+<section>
+  <h2 data-say="save"></h2>
+  <p id="contents"></p>
+  <button class="big" id="save" data-say="save"></button>
+</section>
+<section>
+  <h2 data-say="restore"></h2>
+  <p data-say="restoreNote"></p>
+  <button class="big quiet" id="choose" data-say="choose"></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <p id="result" role="status"></p>
+</section>
+<script src="common.js"></script>
+<script src="backup.js"></script>
+</html>

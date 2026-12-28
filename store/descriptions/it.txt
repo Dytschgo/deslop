@@ -1,0 +1,31 @@
+Deslop nasconde gli Shorts e la spazzatura IA su YouTube, così nel tuo feed restano video che potresti davvero voler guardare.
+
+COSA NASCONDE
+• Gli Shorts, in feed, ricerca e barra laterale
+• I video che YouTube etichetta come creati con l’IA
+• I canali di AiSList, una lista della community controllata da volontari
+• I canali che blocchi tu
+• I video con parole scelte da te nel titolo
+• I video meno recenti, se vuoi solo quelli nuovi
+
+DECIDI TU
+• Ogni filtro ha il suo interruttore
+• I canali a cui sei iscritto restano visibili, anche se etichettati o elencati
+• “Nascosti di recente” mostra cosa è stato nascosto e perché. Con “Consenti” ripristini un canale
+• Preferisci vedere cosa è stato trovato? Attenua i video invece di nasconderli
+• Un avviso compare quando un link apre un video IA, e la riproduzione automatica può saltare l’IA
+• Salva i tuoi blocchi e le tue parole in un file
+• Blocca un canale da qualsiasi video con un clic o Alt+Maiusc+B, e annulla se cambi idea
+
+AIUTA GLI ALTRI
+Hai trovato un canale che nessuno ha elencato? Deslop rimanda al modulo dei volontari di AiSList, così puoi segnalarlo tu. Deslop non invia mai segnalazioni.
+
+PRIVATO E GRATUITO
+Niente account, pubblicità o statistiche di utilizzo. I tuoi blocchi e i tuoi numeri restano nel browser. Il codice è aperto: https://github.com/Dytschgo/deslop
+
+BUONO A SAPERSI
+• La spazzatura che YouTube non ha etichettato e nessuno ha elencato può ancora passare
+• L’etichetta di YouTube riguarda anche video reali con un po’ di IA. Se viene nascosto troppo, disattiva “Anche animati o poco modificati”
+• I nuovi video compaiono circa mezzo secondo dopo, mentre vengono controllati
+
+La lista dei canali è di AiSList ed è usata con licenza CC BY-NC 4.0. Deslop non è affiliato né ad AiSList né a YouTube.

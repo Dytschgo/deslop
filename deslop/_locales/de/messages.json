@@ -1,0 +1,305 @@
+{
+  "lang": {
+    "message": "de"
+  },
+  "name": {
+    "message": "Deslop: Shorts und KI-Müll ausblenden"
+  },
+  "description": {
+    "message": "Räumt YouTube auf: blendet Shorts, als KI markierte Videos und KI-Müll-Kanäle aus, die du oder die Community gemeldet haben."
+  },
+  "caption_one": {
+    "message": "Slop-Video blockiert"
+  },
+  "caption_other": {
+    "message": "Slop-Videos blockiert"
+  },
+  "recent": {
+    "message": "$1 heute, $2 diese Woche"
+  },
+  "start": {
+    "message": "Öffne YouTube zum Starten"
+  },
+  "shorts": {
+    "message": "Shorts ausblenden"
+  },
+  "shortsNote": {
+    "message": "In Feeds, Suche und Seitenleiste"
+  },
+  "ai": {
+    "message": "KI-Videos ausblenden"
+  },
+  "aiNote": {
+    "message": "Von YouTube als KI-Inhalt markiert"
+  },
+  "light": {
+    "message": "Auch animierte oder leicht veränderte"
+  },
+  "lightNote": {
+    "message": "KI wird nur in der Beschreibung erwähnt"
+  },
+  "community": {
+    "message": "Community-Liste ausblenden"
+  },
+  "listLoading": {
+    "message": "Liste wird geladen…"
+  },
+  "listToday": {
+    "message": "$1 Kanäle, heute aktualisiert"
+  },
+  "listDate": {
+    "message": "$1 Kanäle, aktualisiert am $2"
+  },
+  "age": {
+    "message": "Nur neuere Videos"
+  },
+  "ageNote": {
+    "message": "Auf der Startseite und bei Vorschlägen"
+  },
+  "age0": {
+    "message": "Jedes Alter"
+  },
+  "age7": {
+    "message": "Letzte Woche"
+  },
+  "age30": {
+    "message": "Letzter Monat"
+  },
+  "age180": {
+    "message": "Letzte 6 Monate"
+  },
+  "age365": {
+    "message": "Letztes Jahr"
+  },
+  "age730": {
+    "message": "Letzte 2 Jahre"
+  },
+  "age1825": {
+    "message": "Letzte 5 Jahre"
+  },
+  "subscribed": {
+    "message": "Meine Abos durchlassen"
+  },
+  "subscribedNote": {
+    "message": "Auch wenn sie als KI markiert oder gelistet sind"
+  },
+  "words": {
+    "message": "Nach Wörtern ausblenden"
+  },
+  "wordsNote": {
+    "message": "Blendet Videos mit diesen Wörtern im Titel aus, außer von Kanälen, die du erlaubt hast."
+  },
+  "wordHint": {
+    "message": "Wort oder Ausdruck"
+  },
+  "add": {
+    "message": "Hinzufügen"
+  },
+  "removeWord": {
+    "message": "„$1“ entfernen"
+  },
+  "wordsFull": {
+    "message": "Du hast das Limit von $1 Wörtern erreicht."
+  },
+  "more": {
+    "message": "Weitere Optionen"
+  },
+  "dim": {
+    "message": "Abdunkeln statt ausblenden"
+  },
+  "dimNote": {
+    "message": "Zeigt den Grund. Shorts und deine Blockierungen bleiben ausgeblendet."
+  },
+  "warn": {
+    "message": "Auf KI-Videoseiten warnen"
+  },
+  "warnNote": {
+    "message": "Bei Links und Autoplay"
+  },
+  "skip": {
+    "message": "KI bei Autoplay überspringen"
+  },
+  "skipNote": {
+    "message": "Spielt stattdessen einen Vorschlag ohne KI ab"
+  },
+  "hidden": {
+    "message": "Kürzlich ausgeblendet"
+  },
+  "hiddenEmpty": {
+    "message": "Noch nichts. Hier erscheinen Kanäle, die Deslop ausblendet, damit du sie wieder zulassen kannst."
+  },
+  "mine": {
+    "message": "Deine Kanäle"
+  },
+  "mineEmpty": {
+    "message": "Zeige auf YouTube auf ein Video und drücke „Slop blockieren“, oder drücke Alt+Umschalt+B bei einem ausgewählten Video. Der Kanal erscheint dann hier."
+  },
+  "always": {
+    "message": "Immer sichtbar"
+  },
+  "blockedForYou": {
+    "message": "Für dich blockiert"
+  },
+  "remove": {
+    "message": "Entfernen"
+  },
+  "unblock": {
+    "message": "Freigeben"
+  },
+  "allow": {
+    "message": "Erlauben"
+  },
+  "allowHint": {
+    "message": "Diesen Kanal immer zeigen"
+  },
+  "byAi": {
+    "message": "Von YouTube markiert"
+  },
+  "byCommunity": {
+    "message": "Community-Liste"
+  },
+  "byWord": {
+    "message": "Dein Wort „$1“"
+  },
+  "videos_one": {
+    "message": "$1 Video"
+  },
+  "videos_other": {
+    "message": "$1 Videos"
+  },
+  "report": {
+    "message": "An AiSList melden"
+  },
+  "reportNote": {
+    "message": "Deslop sendet keine Meldungen. Das bleibt so, bis AiSList es dokumentiert und genehmigt hat. Du kannst ihr Formular auf GitHub selbst ausfüllen, mit dem Kanal, einem Grund und einem Video als Beleg. Melde nur Kanäle, die vor allem KI-Inhalte posten, nicht solche, die dir bloß nicht gefallen."
+  },
+  "openFormMenu": {
+    "message": "AiSList-Formular öffnen"
+  },
+  "listBy": {
+    "message": "Community-Liste von"
+  },
+  "privacy": {
+    "message": "Datenschutz"
+  },
+  "recapLink": {
+    "message": "Wochenrückblick"
+  },
+  "backupLink": {
+    "message": "Sichern oder wiederherstellen"
+  },
+  "blockSlop": {
+    "message": "Slop blockieren"
+  },
+  "blockHint": {
+    "message": "Alles von diesem Kanal ausblenden (Alt+Umschalt+B)"
+  },
+  "blocked": {
+    "message": "$1 blockiert"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "openForm": {
+    "message": "AiSList-Formular öffnen"
+  },
+  "unblocked": {
+    "message": "$1 wird wieder angezeigt"
+  },
+  "saveFailed": {
+    "message": "Das konnte nicht gespeichert werden. Lade die Seite neu und versuche es noch einmal."
+  },
+  "noChannel": {
+    "message": "Der Kanal zu diesem Video wurde nicht gefunden."
+  },
+  "whyMine": {
+    "message": "Von dir blockiert"
+  },
+  "whyCommunity": {
+    "message": "Auf der Community-Liste"
+  },
+  "whyAi": {
+    "message": "Mit KI erstellt"
+  },
+  "whyWord": {
+    "message": "Enthält „$1“"
+  },
+  "whyOld": {
+    "message": "Älteres Video"
+  },
+  "noteMine": {
+    "message": "Deslop: Du hast diesen Kanal blockiert."
+  },
+  "noteCommunity": {
+    "message": "Deslop: Dieser Kanal steht auf der Community-Liste für KI-Müll."
+  },
+  "noteAi": {
+    "message": "Deslop: Laut YouTube wurde dieses Video mit KI erstellt oder verändert."
+  },
+  "skipped": {
+    "message": "KI-Video übersprungen"
+  },
+  "goBack": {
+    "message": "Zurück"
+  },
+  "backupTitle": {
+    "message": "Sichern oder wiederherstellen"
+  },
+  "backupNote": {
+    "message": "Eine Sicherung enthält deine blockierten und erlaubten Kanäle, deine Wörter und deine Schalter. Sie ist eine Datei auf deinem Computer und wird nirgendwohin gesendet."
+  },
+  "save": {
+    "message": "Sicherung speichern"
+  },
+  "saveNote": {
+    "message": "Kanäle: $1. Wörter: $2."
+  },
+  "restore": {
+    "message": "Sicherung wiederherstellen"
+  },
+  "restoreNote": {
+    "message": "Fügt die Kanäle und Wörter aus der Datei zu deinen hinzu und übernimmt ihre Schalter."
+  },
+  "choose": {
+    "message": "Datei auswählen"
+  },
+  "restored": {
+    "message": "Wiederhergestellt. Kanäle: $1. Wörter: $2."
+  },
+  "notBackup": {
+    "message": "Das ist keine Deslop-Sicherung. Es wurde nichts geändert."
+  },
+  "recapHead": {
+    "message": "Meine Woche ohne Slop"
+  },
+  "recapShorts": {
+    "message": "Shorts ausgeblendet"
+  },
+  "recapAi": {
+    "message": "Als KI markiert"
+  },
+  "recapMine": {
+    "message": "Meine Blockierungen"
+  },
+  "recapWords": {
+    "message": "Meine Wörter"
+  },
+  "recapNote": {
+    "message": "Das Bild enthält nur diese Zahlen, keine Kanäle oder Videos. Es entsteht auf deinem Computer."
+  },
+  "recapEmpty": {
+    "message": "In den letzten 7 Tagen wurde noch nichts blockiert. Schau eine Weile YouTube und komm dann wieder."
+  },
+  "savePicture": {
+    "message": "Bild speichern"
+  },
+  "copyPicture": {
+    "message": "Bild kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "copyFailed": {
+    "message": "Kopieren hat nicht geklappt. Speichere das Bild stattdessen."
+  }
+}

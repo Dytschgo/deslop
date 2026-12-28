@@ -14,11 +14,16 @@ WHAT IT HIDES
 • Videos YouTube labels as made with AI
 • Channels on AiSList, a community list reviewed by volunteers
 • Channels you block yourself
+• Videos with words you choose in the title
+• Older videos, if you only want new ones
 
 YOU STAY IN CONTROL
 • Each filter has its own switch
 • Channels you subscribe to stay visible, even when they are labelled or listed
 • "Recently hidden" shows what was hidden and why. Press Allow to bring a channel back
+• Prefer to see what was caught? Dim videos instead of hiding them
+• Get a note when a link opens an AI video, and skip AI in autoplay
+• Back up your blocks and words to a file
 • Block a channel from any video with one click or Alt+Shift+B, and undo it if you change your mind
 
 HELP OTHERS
@@ -38,7 +43,7 @@ The channel list is by AiSList, used under CC BY-NC 4.0. Deslop is not affiliate
 | Field | Value |
 | --- | --- |
 | Category | Entertainment, or the closest one offered |
-| Language | English |
+| Language | English. The dashboard then offers German, French, Spanish and Italian: paste the texts from [descriptions](descriptions) |
 | Store icon | `icon-128.png` |
 | Screenshots, in order | `1-before-after.png`, `2-block.png`, `3-switches.png`, `4-hidden.png` |
 | Small promo tile | `promo-440x280.png` |
@@ -57,7 +62,7 @@ Hide Shorts and AI-made videos on YouTube.
 **Why it needs `storage`**
 
 ```text
-Saves the user's switches, blocked and allowed channels, counts of hidden videos, results of earlier checks and a copy of the community channel list, so filtering works without checking everything again.
+Saves the user's switches, blocked and allowed channels, words to hide, counts of hidden videos, results of earlier checks and a copy of the community channel list, so filtering works without checking everything again.
 ```
 
 **Why it needs access to sites**

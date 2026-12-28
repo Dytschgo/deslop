@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { start, EXT, until, sleep, search, card, lockup, short, watch } from './harness.mjs';
+import { start, fakeWorld, EXT, until, sleep, search, card, lockup, short, watch } from './harness.mjs';
 
 const ch = (n) => ({ id: 'UC' + n.padEnd(22, '0'), name: 'Channel ' + n, handle: '@' + n });
 const vid = (n) => n.padEnd(11, '_');
@@ -277,6 +277,200 @@ export const tests = {
     try {
       await upgrade(t, ok, () => { fs.rmSync(t.ext, { recursive: true }); fs.cpSync(ext, t.ext, { recursive: true }); });
     } finally { await t.stop(); fs.rmSync(old, { recursive: true, force: true }); }
+  },
+  async 'music videos with a radio are checked, mixes are not'(t, ok) {
+    const song = vid('song'), mix = vid('mix');
+    await t.reset(world({ videos: { ...videos, [song]: { level: 2, channel: good }, [mix]: { level: 2, channel: good } },
+      page: () => search([lockup(song, good, { radio: true }), lockup(mix, good, { mix: true })]) }));
+    await t.open('/results');
+    ok('AI song hidden', await t.hidden(song));
+    ok('mix left alone', await t.visible(mix) && t.world.lookups.every((l) => l.id === song));
+  },
+  async 'words in the title'(t, ok) {
+    const own = ch('own'), titles = { rain: ['Rain on a TIN  roof', good], train: ['Night train', good], own: ['My tin roof', own], late: ['', good] };
+    const all = Object.fromEntries(Object.entries(titles).map(([k, [, channel]]) => [vid(k), { level: 0, channel }]));
+    await t.reset(world({ videos: all, page: () => search(Object.entries(titles).map(([k, [title]]) => card(vid(k), { title }))) }));
+    await t.popup.run((c) => chrome.runtime.sendMessage({ type: 'setChannel', channel: c, state: 'allow' }), own);
+    const add = (word) => t.popup.run((w) => { document.getElementById('word').value = w; document.getElementById('add-word').requestSubmit(); }, word);
+    await t.open('/results');
+    await until(() => t.world.lookups.length >= 4);
+    await add('...'); await add('  tin roof ');
+    ok('hidden, whatever the case and spaces', await t.hidden(vid('rain')));
+    ok('an allowed channel stays', await t.visible(vid('own')));
+    ok('only real words are saved', String(await t.get('words')) === 'tin roof');
+    await add('rain');
+    await until(async () => (await t.get('words')).length === 2);
+    await sleep(400);
+    ok('only whole words match', await t.visible(vid('train')));
+    await t.page.run((id) => { document.querySelector(`#${id} #video-title`).textContent = 'Heavy rain'; }, vid('late'));
+    ok('a title that arrives late counts too', await t.hidden(vid('late')));
+    ok('listed as recently hidden', await until(() => t.popup.run(() => /Your word “/.test(document.querySelector('#hidden li')?.textContent))));
+    for (let i = 0; i < 2; i++) { await t.popup.run(() => document.querySelector('#words button').click()); await until(async () => (await t.get('words')).length === 1 - i); }
+    ok('removing the words brings it back', await until(() => t.visible(vid('rain'))));
+  },
+  async 'only newer videos'(t, ok) {
+    const ago = (days) => new Date(Date.now() - days * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const dates = { fresh: ago(3), old: ago(400), stream: 'Streamed live on ' + ago(400), live: 'Started streaming on ' + ago(400), hours: 'Premiered 3 hours ago', none: undefined, liked: ago(400) };
+    const all = Object.fromEntries(Object.entries(dates).map(([k, date]) => [vid(k), { level: 0, date, channel: k === 'liked' ? listed : good }]));
+    await t.reset(world({ videos: all, page: () => search(Object.keys(dates).map((k) => card(vid(k)))) }));
+    // Allowed channels and answers saved by an older version, which have no date
+    await t.popup.run((c) => chrome.runtime.sendMessage({ type: 'setChannel', channel: c, state: 'allow' }), listed);
+    await t.popup.run((v) => chrome.storage.local.set(v), { ['v:' + vid('old')]: { level: 0, channel: good, at: Date.now() } });
+    await t.open('/');
+    await until(() => t.world.lookups.length >= 6);
+    ok('off at first', await t.visible(vid('old')));
+    const pick = (days) => t.popup.run((d) => { const s = document.getElementById('age'); s.value = d; s.dispatchEvent(new Event('change')); }, days);
+    await pick(365);
+    ok('older videos and streams hidden', await t.hidden(vid('old')) && await t.hidden(vid('stream')));
+    for (const k of ['fresh', 'live', 'hours', 'none', 'liked']) ok(k + ' stays', await t.visible(vid(k)));
+    ok('not counted as slop', !(await t.get('stats'))?.total.ai);
+    await pick(730);
+    ok('a longer time brings them back', await until(() => t.visible(vid('old'))));
+    await pick(365);
+    await t.open('/results');
+    await sleep(900);
+    ok('search is left alone', await t.visible(vid('old')));
+  },
+  async 'dimming shows the reason instead of hiding'(t, ok) {
+    await t.reset(world());
+    await set(t, { dim: true });
+    await t.open('/results');
+    const look = (id) => t.page.run((i) => {
+      const el = document.getElementById(i);
+      return { faded: Number(getComputedStyle(el.children[0]).opacity) < .5, why: getComputedStyle(el, '::after').content };
+    }, id);
+    ok('AI video dimmed', await until(async () => { const l = await look(V.slop); return l.faded && l.why.includes('Made with AI'); }));
+    ok('listed video dimmed', await until(async () => { const l = await look(V.listed); return l.faded && l.why.includes('community list'); }));
+    ok('both still there', await t.visible(V.slop) && await t.visible(V.listed));
+    ok('good video untouched', !(await look(V.good)).faded);
+    ok('Shorts still hidden', !(await t.visible(vid('short'))));
+    await markWithMouse(t, V.good);
+    ok('your own block still hides', await t.hidden(V.good));
+    await set(t, { dim: false });
+    ok('switching back hides', await t.hidden(V.slop));
+  },
+  async 'a note on AI video pages'(t, ok) {
+    await t.reset(world({ page: (url) => watch(url.searchParams.get('v')), subscriptions: [light.id] }));
+    const note = () => t.page.run(() => document.querySelector('.yd-note')?.textContent || '');
+    await t.open('/watch?v=' + V.slop);
+    ok('labelled video', await until(async () => /YouTube says AI/.test(await note())));
+    await set(t, { warn: false });
+    ok('can be switched off', await until(async () => !(await note())));
+    await set(t, { warn: true });
+    await t.open('/watch?v=' + V.listed);
+    ok('listed channel', await until(async () => /community list/.test(await note())));
+    for (const k of ['good', 'light']) {
+      await t.open('/watch?v=' + V[k]);
+      await until(() => t.page.run(() => !!document.querySelector('.yd-watch')));
+      ok(`none on a ${k === 'good' ? 'normal' : 'subscribed'} video`, !(await note()));
+    }
+  },
+  async 'skips AI in autoplay, and only there'(t, ok) {
+    // Like YouTube, the page changes the address without loading a new page.
+    const page = () => watch(V.good) + search([card(V.good), card(V.slop), card(V.listed), card(vid('next'))]) +
+      '<video></video><script>document.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) { e.preventDefault(); go(a.href); } });' +
+      'function go(url) { history.pushState(0, "", url); document.body.append(document.createElement("i")); }</script>';
+    await t.reset(world({ videos: { ...videos, [vid('next')]: { level: 0, channel: ch('next') }, [vid('start')]: { level: 0, channel: good } }, page }));
+    const at = () => t.page.run(() => new URLSearchParams(location.search).get('v'));
+    const autoplay = async (to) => {
+      await t.open('/watch?v=' + vid('start'));
+      await until(() => t.page.run(() => !!document.querySelector('.yd-watch')));
+      await t.page.run((url) => { document.querySelector('video').dispatchEvent(new Event('ended')); go(url); }, to);
+    };
+    await autoplay('/watch?v=' + V.slop);
+    await sleep(1200);
+    ok('off at first', await at() === V.slop);
+    await set(t, { skip: true });
+    await autoplay('/watch?v=' + V.slop);
+    ok('plays a video that is not AI', await until(async () => await at() === V.good));
+    ok('says so', /Skipped/.test(await toast(t)));
+    await press(t, 'Go back');
+    ok('you can go back to it', await until(async () => await at() === V.slop));
+    await sleep(1200);
+    ok('and stay there', await at() === V.slop);
+    await autoplay('/watch?v=' + vid('next'));
+    await sleep(800);
+    ok('a normal video plays on', await at() === vid('next'));
+    await autoplay(`/watch?v=${V.slop}&list=PL1`);
+    await sleep(1200);
+    ok('playlists are left alone', await at() === V.slop);
+    await t.open('/watch?v=' + vid('start'));
+    await until(() => t.page.run(() => !!document.querySelector('.yd-watch')));
+    await t.page.run(() => document.querySelector('video').dispatchEvent(new Event('ended')));
+    const p = await t.page.run((id) => { const r = document.querySelector(`#${id} #video-title`).getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5, seen: !!r.width }; }, V.slop);
+    if (!p.seen) await set(t, { ai: false }); // hidden cards cannot be clicked
+    await mouse(t, 'mousePressed', 600, 700, { button: 'left', clickCount: 1 }); await mouse(t, 'mouseReleased', 600, 700, { button: 'left', clickCount: 1 });
+    await set(t, { ai: true });
+    await t.page.run((url) => go(url), '/watch?v=' + V.slop);
+    await sleep(1200);
+    ok('your own choice is left alone', await at() === V.slop);
+  },
+  async 'backup and restore'(t, ok) {
+    await t.reset(world());
+    const mine = { [good.id]: { name: good.name, handle: good.handle, state: 'block', at: 5 }, [slop.id]: { name: slop.name, handle: '', state: 'allow', at: 5 } };
+    await t.popup.run((d) => chrome.storage.local.set(d), { channels: mine, words: ['sleep rain'] });
+    await set(t, { shorts: false, age: 365 });
+    let p = await t.extensionPage('backup.html');
+    const file = await p.run(async () => JSON.stringify(await collectBackup()));
+    ok('says what is in it', await until(() => p.run(() => document.getElementById('contents').textContent === 'Channels: 2. Words: 1.')));
+    await p.close();
+    await t.reset(world());
+    await t.popup.run((d) => chrome.storage.local.set(d), { channels: { [good.id]: { ...mine[good.id], state: 'allow', at: 9 }, [listed.id]: { name: 'x', state: 'allow', at: 1 } }, words: ['Sleep Rain', 'other'] });
+    p = await t.extensionPage('backup.html');
+    const load = async (text) => {
+      await p.run((body) => {
+        document.getElementById('result').textContent = '';
+        const files = new DataTransfer();
+        files.items.add(new File([body], 'b.json'));
+        document.getElementById('file').files = files.files;
+        document.getElementById('file').dispatchEvent(new Event('change'));
+      }, text);
+      return until(() => p.run(() => document.getElementById('result').textContent));
+    };
+    for (const bad of ['nonsense', 'null', '{}', '{"deslop":1,"channels":[],"words":3}']) ok('refuses ' + bad, /not a Deslop backup/.test(await load(bad)));
+    ok('restores', /Restored/.test(await load(file)));
+    const channels = await t.get('channels');
+    ok('channels added', channels[slop.id]?.state === 'allow' && channels[listed.id]?.state === 'allow');
+    ok('the newer choice wins', channels[good.id].state === 'allow');
+    ok('words added once', String(await t.get('words')) === 'Sleep Rain,other');
+    const sync = await t.popup.run(() => chrome.storage.sync.get(null));
+    ok('switches restored', sync.shorts === false && sync.age === 365);
+    await load(JSON.stringify({ deslop: 1, channels: { evil: { state: 'block' }, [light.id]: { state: 'odd' } }, words: [7, '!!'], settings: { ai: 'no', age: 3, autoReport: true } }));
+    ok('unknown content is ignored', Object.keys(await t.get('channels')).length === 3 && (await t.get('words')).length === 2 &&
+      JSON.stringify(await t.popup.run(() => chrome.storage.sync.get(null))) === JSON.stringify(sync));
+    await p.close();
+  },
+  async 'weekly recap'(t, ok) {
+    await t.reset(world());
+    let p = await t.extensionPage('recap.html');
+    ok('nothing to show at first', await until(() => p.run(() => !document.getElementById('empty').hidden && document.getElementById('recap').hidden)));
+    await p.close();
+    await t.popup.run(() => chrome.storage.local.set({ stats: { total: {}, days: { [dayKey(0)]: { ai: 5, words: 1, shorts: 9 }, [dayKey(6)]: { community: 4 }, [dayKey(7)]: { ai: 100 } } } }));
+    p = await t.extensionPage('recap.html');
+    const label = await until(() => p.run(() => document.getElementById('picture').getAttribute('aria-label')));
+    ok('adds up the last seven days', /: 10 slop videos blocked/.test(label) && /Shorts hidden 9/.test(label));
+    ok('makes a picture', await p.run(async () => (await picture()).size > 10000));
+    await p.close();
+  },
+  async 'every text exists in every language'(t, ok) {
+    const read = (l) => JSON.parse(fs.readFileSync(path.join(t.ext, '_locales', l, 'messages.json'), 'utf8'));
+    const en = read('en'), slots = (m) => String([...new Set(m.message.match(/\$\d/g))].sort());
+    for (const l of ['de', 'fr', 'es', 'it']) {
+      const other = read(l);
+      ok(l + ' is complete', String(Object.keys(en)) === String(Object.keys(other)) && Object.keys(en).every((k) => other[k].message && slots(en[k]) === slots(other[k])));
+      ok(l + ' fits the store', other.name.message.length <= 75 && other.description.message.length <= 132);
+    }
+    const files = fs.readdirSync(t.ext).filter((f) => /\.(js|html)$/.test(f)).map((f) => fs.readFileSync(path.join(t.ext, f), 'utf8')).join('\n');
+    const used = [...files.matchAll(/data-say(?:-\w+)?="(\w+)"|say\('(\w+)'/g)].map((m) => m[1] || m[2]).filter((k) => k !== 'age');
+    ok('no missing texts', used.length > 50 && used.every((k) => en[k]));
+  },
+  async 'speaks the language of the browser'({ ext }, ok) {
+    const t = await start({ ext, lang: 'de', world: { ...fakeWorld(), ...world({ page: watch }) } });
+    try {
+      ok('menu', await t.popup.run(() => document.querySelector('[data-say=shorts]').textContent) === 'Shorts ausblenden');
+      await t.open('/watch?v=' + V.slop);
+      ok('on YouTube', await until(() => t.page.run(() => document.querySelector('.yd-watch')?.textContent === 'Slop blockieren' && /Laut YouTube/.test(document.querySelector('.yd-note')?.textContent))));
+    } finally { await t.stop(); }
   },
   async 'the package cannot submit anything'(t, ok) {
     const manifest = JSON.parse(fs.readFileSync(path.join(t.ext, 'manifest.json'), 'utf8'));

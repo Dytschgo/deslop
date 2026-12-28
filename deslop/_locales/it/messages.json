@@ -1,0 +1,305 @@
+{
+  "lang": {
+    "message": "it"
+  },
+  "name": {
+    "message": "Deslop: nascondi Shorts e spazzatura IA"
+  },
+  "description": {
+    "message": "Ripulisce YouTube: nasconde gli Shorts, i video etichettati come creati con l’IA e i canali di spazzatura IA."
+  },
+  "caption_one": {
+    "message": "video spazzatura bloccato"
+  },
+  "caption_other": {
+    "message": "video spazzatura bloccati"
+  },
+  "recent": {
+    "message": "$1 oggi, $2 questa settimana"
+  },
+  "start": {
+    "message": "Apri YouTube per iniziare"
+  },
+  "shorts": {
+    "message": "Nascondi gli Shorts"
+  },
+  "shortsNote": {
+    "message": "In feed, ricerca e barra laterale"
+  },
+  "ai": {
+    "message": "Nascondi i video IA"
+  },
+  "aiNote": {
+    "message": "Etichettati da YouTube come creati con l’IA"
+  },
+  "light": {
+    "message": "Anche animati o poco modificati"
+  },
+  "lightNote": {
+    "message": "L’IA è citata solo nella descrizione"
+  },
+  "community": {
+    "message": "Nascondi la lista della community"
+  },
+  "listLoading": {
+    "message": "Download della lista…"
+  },
+  "listToday": {
+    "message": "$1 canali, aggiornata oggi"
+  },
+  "listDate": {
+    "message": "$1 canali, aggiornata il $2"
+  },
+  "age": {
+    "message": "Solo video più recenti"
+  },
+  "ageNote": {
+    "message": "Nella home e nei suggerimenti"
+  },
+  "age0": {
+    "message": "Qualsiasi data"
+  },
+  "age7": {
+    "message": "Ultima settimana"
+  },
+  "age30": {
+    "message": "Ultimo mese"
+  },
+  "age180": {
+    "message": "Ultimi 6 mesi"
+  },
+  "age365": {
+    "message": "Ultimo anno"
+  },
+  "age730": {
+    "message": "Ultimi 2 anni"
+  },
+  "age1825": {
+    "message": "Ultimi 5 anni"
+  },
+  "subscribed": {
+    "message": "Lascia passare le mie iscrizioni"
+  },
+  "subscribedNote": {
+    "message": "Anche se etichettati o elencati come IA"
+  },
+  "words": {
+    "message": "Nascondi per parola"
+  },
+  "wordsNote": {
+    "message": "Nasconde i video con queste parole nel titolo, tranne quelli dei canali che hai consentito."
+  },
+  "wordHint": {
+    "message": "Parola o frase"
+  },
+  "add": {
+    "message": "Aggiungi"
+  },
+  "removeWord": {
+    "message": "Rimuovi “$1”"
+  },
+  "wordsFull": {
+    "message": "Hai raggiunto il limite di $1 parole."
+  },
+  "more": {
+    "message": "Altre opzioni"
+  },
+  "dim": {
+    "message": "Attenua invece di nascondere"
+  },
+  "dimNote": {
+    "message": "Mostra il motivo. Gli Shorts e i tuoi blocchi restano nascosti."
+  },
+  "warn": {
+    "message": "Avvisami nelle pagine dei video IA"
+  },
+  "warnNote": {
+    "message": "Per link e riproduzione automatica"
+  },
+  "skip": {
+    "message": "Salta l’IA nella riproduzione automatica"
+  },
+  "skipNote": {
+    "message": "Riproduce invece un suggerimento senza IA"
+  },
+  "hidden": {
+    "message": "Nascosti di recente"
+  },
+  "hiddenEmpty": {
+    "message": "Ancora niente. Qui compaiono i canali nascosti da Deslop, così puoi ripristinarli."
+  },
+  "mine": {
+    "message": "I tuoi canali"
+  },
+  "mineEmpty": {
+    "message": "Passa il mouse su un video in YouTube e premi “Blocca”, oppure premi Alt+Maiusc+B su un video selezionato. Il canale comparirà qui."
+  },
+  "always": {
+    "message": "Sempre visibile"
+  },
+  "blockedForYou": {
+    "message": "Bloccato per te"
+  },
+  "remove": {
+    "message": "Rimuovi"
+  },
+  "unblock": {
+    "message": "Sblocca"
+  },
+  "allow": {
+    "message": "Consenti"
+  },
+  "allowHint": {
+    "message": "Mostra sempre questo canale"
+  },
+  "byAi": {
+    "message": "Etichettato da YouTube"
+  },
+  "byCommunity": {
+    "message": "Lista della community"
+  },
+  "byWord": {
+    "message": "La tua parola “$1”"
+  },
+  "videos_one": {
+    "message": "$1 video"
+  },
+  "videos_other": {
+    "message": "$1 video"
+  },
+  "report": {
+    "message": "Segnala ad AiSList"
+  },
+  "reportNote": {
+    "message": "Deslop non invia segnalazioni, finché AiSList non lo avrà documentato e approvato. Puoi compilare tu il loro modulo su GitHub, con il canale, un motivo e un video come prova. Segnala solo i canali che pubblicano soprattutto contenuti IA, non quelli che semplicemente non ti piacciono."
+  },
+  "openFormMenu": {
+    "message": "Apri il modulo di AiSList"
+  },
+  "listBy": {
+    "message": "Lista della community di"
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "recapLink": {
+    "message": "Riepilogo settimanale"
+  },
+  "backupLink": {
+    "message": "Salva o ripristina backup"
+  },
+  "blockSlop": {
+    "message": "Blocca"
+  },
+  "blockHint": {
+    "message": "Nascondi tutto di questo canale (Alt+Maiusc+B)"
+  },
+  "blocked": {
+    "message": "$1 bloccato"
+  },
+  "undo": {
+    "message": "Annulla"
+  },
+  "openForm": {
+    "message": "Apri il modulo AiSList"
+  },
+  "unblocked": {
+    "message": "$1 sarà di nuovo visibile"
+  },
+  "saveFailed": {
+    "message": "Salvataggio non riuscito. Ricarica la pagina e riprova."
+  },
+  "noChannel": {
+    "message": "Impossibile trovare il canale di questo video."
+  },
+  "whyMine": {
+    "message": "Bloccato da te"
+  },
+  "whyCommunity": {
+    "message": "Nella lista della community"
+  },
+  "whyAi": {
+    "message": "Creato con l’IA"
+  },
+  "whyWord": {
+    "message": "Contiene “$1”"
+  },
+  "whyOld": {
+    "message": "Video meno recente"
+  },
+  "noteMine": {
+    "message": "Deslop: hai bloccato questo canale."
+  },
+  "noteCommunity": {
+    "message": "Deslop: questo canale è nella lista della community di spazzatura IA."
+  },
+  "noteAi": {
+    "message": "Deslop: secondo YouTube, questo video è stato creato o modificato con l’IA."
+  },
+  "skipped": {
+    "message": "Video IA saltato"
+  },
+  "goBack": {
+    "message": "Torna indietro"
+  },
+  "backupTitle": {
+    "message": "Salva o ripristina backup"
+  },
+  "backupNote": {
+    "message": "Un backup contiene i canali bloccati e consentiti, le tue parole e le impostazioni. È un file sul tuo computer e non viene inviato da nessuna parte."
+  },
+  "save": {
+    "message": "Salva un backup"
+  },
+  "saveNote": {
+    "message": "Canali: $1. Parole: $2."
+  },
+  "restore": {
+    "message": "Ripristina un backup"
+  },
+  "restoreNote": {
+    "message": "Aggiunge i canali e le parole del file ai tuoi e usa le sue impostazioni."
+  },
+  "choose": {
+    "message": "Scegli un file"
+  },
+  "restored": {
+    "message": "Ripristinato. Canali: $1. Parole: $2."
+  },
+  "notBackup": {
+    "message": "Questo non è un backup di Deslop. Non è stato modificato nulla."
+  },
+  "recapHead": {
+    "message": "La mia settimana senza spazzatura"
+  },
+  "recapShorts": {
+    "message": "Shorts nascosti"
+  },
+  "recapAi": {
+    "message": "Etichettati come IA"
+  },
+  "recapMine": {
+    "message": "I miei blocchi"
+  },
+  "recapWords": {
+    "message": "Le mie parole"
+  },
+  "recapNote": {
+    "message": "L’immagine contiene solo questi numeri, senza canali né video. Viene creata sul tuo computer."
+  },
+  "recapEmpty": {
+    "message": "Ancora nulla di bloccato negli ultimi 7 giorni. Naviga un po’ su YouTube e torna qui."
+  },
+  "savePicture": {
+    "message": "Salva immagine"
+  },
+  "copyPicture": {
+    "message": "Copia immagine"
+  },
+  "copied": {
+    "message": "Copiato"
+  },
+  "copyFailed": {
+    "message": "Copia non riuscita. Salva l’immagine."
+  }
+}

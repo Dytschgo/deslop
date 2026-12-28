@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Deslop</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="page.css">
+<h1 data-say="recapLink"></h1>
+<p id="empty" data-say="recapEmpty" hidden></p>
+<div id="recap" hidden>
+  <p data-say="recapNote"></p>
+  <canvas id="picture" width="1080" height="1350" role="img"></canvas>
+  <div class="buttons">
+    <button class="big" id="save" data-say="savePicture"></button>
+    <button class="big quiet" id="copy" data-say="copyPicture"></button>
+    <span id="copied" role="status"></span>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="recap.js"></script>
+</html>

@@ -21,8 +21,10 @@
 | **AI videos** | YouTube itself labels them as made with AI. |
 | **Known slop channels** | They are on [AiSList](https://github.com/Override92/AiSList), a list of about 90,000 channels reviewed by volunteers. |
 | **Channels you block** | You pressed **Block slop**. |
+| **Words you choose** | They are in the title, such as "AI cover". |
+| **Older videos** | They came out before the time you picked, from a week to 5 years. Off until you pick one. |
 
-Channels you subscribe to stay visible, even when they are labelled or listed. Each of these filters has its own switch, except your own blocks, which you undo one by one.
+Channels you subscribe to stay visible, even when they are labelled or listed. Your own blocks, your words and the time filter also apply to channels you subscribe to. You can switch off each filter, and undo your blocks and words one by one.
 
 ## Install
 
@@ -62,9 +64,24 @@ Click the Deslop icon in the toolbar for the switches and counts. The number on 
 
 <sub>Example numbers. The menu follows your light or dark mode.</sub>
 
+- **Only newer videos** sets how old a video may be on the home page and in suggestions. Search is left alone, because you may want an old video there.
+- **Hide by word** takes words or phrases. Only whole words count, so "AI" does not match "rain".
+- **More options** has three switches:
+  - **Dim instead of hide** fades videos and shows the reason. Shorts and channels you blocked stay hidden.
+  - **Warn me on AI video pages** puts a note above the title when you open an AI video through a link. On from the start.
+  - **Skip AI in autoplay** plays a suggestion that is not AI instead. It leaves videos you picked and playlists alone.
 - **Recently hidden** shows which channels were hidden and why. Press **Allow** if one was a mistake.
-- **Your channels** lists the channels you blocked or allowed.
+- **Your channels** lists the channels you blocked or allowed. **Back up or restore** saves them to a file with your words and switches, for a new computer or browser.
+- **Weekly recap** makes a picture of your last seven days to share. It only holds numbers.
 - **Report to AiSList** links to AiSList's own form on GitHub.
+
+With **Dim instead of hide**:
+
+![The mock feed with four faded videos, each with its reason on top](screenshots/feed-dimmed.png)
+
+<p><img src="screenshots/recap.png" width="300" alt="Weekly recap: 212 slop videos blocked, with a bar for each day and a count for each filter"></p>
+
+The menu follows your browser's language: English, German, French, Spanish or Italian. The translations have not been checked by native speakers yet, so corrections are welcome in `deslop/_locales`.
 
 ### Report a channel
 
@@ -74,14 +91,16 @@ Until then, **Open AiSList form** opens [their form](https://github.com/Override
 
 ## How it decides
 
-Shorts are hidden straight away. Every other video goes through these questions, and the first match wins:
+Shorts are hidden straight away. Every other video goes through these questions, and the first match wins. The time filter comes on top, for everything except channels you allowed.
 
 ```mermaid
 flowchart TD
   A[A video is about to appear] --> B{Did you block<br/>or allow the channel?}
   B -->|Blocked| H[Hide]
   B -->|Allowed| S[Show]
-  B -->|Neither| C{On the<br/>community list?}
+  B -->|Neither| W{One of your words<br/>in the title?}
+  W -->|Yes| H
+  W -->|No| C{On the<br/>community list?}
   C -->|Yes| D{Are you<br/>subscribed?}
   C -->|No| E{Labelled as AI<br/>by YouTube?}
   E -->|Yes| D
@@ -90,7 +109,7 @@ flowchart TD
   D -->|No| H
 ```
 
-YouTube does not show its AI label in the feed, so Deslop asks YouTube about each video as it gets close to the screen. An answer is about 0.5 KB and is remembered for days. New videos stay invisible until they are checked, usually about half a second and never more than 1.2 seconds.
+YouTube does not show its AI label in the feed, so Deslop asks YouTube about each video as it gets close to the screen. The answer also has the date it came out. An answer is about 0.5 KB and is remembered for days. New videos stay invisible until they are checked, usually about half a second and never more than 1.2 seconds.
 
 Search, the home feed and suggestions are filtered. Channel pages, playlists and your history are not filtered for AI, because you chose to open those.
 
@@ -105,12 +124,13 @@ Deslop has no server, account or analytics. It connects to two places:
 | **YouTube** | Asks about the videos on your page, without your account, so it does not affect your history or recommendations. To recognise your subscriptions, it reads your own YouTube pages while you are signed in. |
 | **GitHub** | Downloads the community list about twice a day. Channels are compared inside your browser. |
 
-Nothing is sent to AiSList. Your blocks, counts and subscriptions stay in your browser. Your switches use browser sync, if you have that turned on.
+Nothing is sent to AiSList. Your blocks, words, counts and subscriptions stay in your browser. Your switches use browser sync, if you have that turned on.
 
 ## Limits
 
 - **Some slop gets through.** If YouTube has not labelled a video and nobody has listed the channel, Deslop cannot tell. In a sample of videos from listed channels, about half had no label.
 - **Some good videos get hidden.** YouTube's label also covers things like real videos with some AI footage. Try turning off **Animated or lightly altered too** first.
+- **Hiding a lot changes what you see.** YouTube fills the gaps with its next suggestions, which are often older. **Only newer videos** helps with that.
 - **The Shorts player is not filtered** if you switch Shorts back on and swipe through it.
 - **A YouTube redesign can break it.** If that happens, please [open an issue](https://github.com/Dytschgo/deslop/issues).
 - **Signed-in home feeds and real subscription lists** have not been formally tested yet.
@@ -127,12 +147,15 @@ Plain JavaScript, with no build step and no dependencies. The extension is in [`
 | `worker.js` | Keeps the community list, your choices and the counts |
 | `hide.css` | Does the actual hiding |
 | `popup.*` | The menu |
+| `backup.*`, `recap.*` | Their own pages |
+| `common.js` | Settings and helpers they share |
+| `_locales/` | All texts, in five languages |
 
 The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/). Regular Chrome does not work, because it no longer lets scripts load extensions.
 
 ```sh
-node test/run.mjs         # 91 checks against a fake YouTube
-node test/faults.mjs      # breaks Deslop in 19 ways to check that the tests notice
+node test/run.mjs         # 165 checks against a fake YouTube
+node test/faults.mjs      # breaks Deslop in 34 ways to check that the tests notice
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 

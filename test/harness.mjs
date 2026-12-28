@@ -15,7 +15,7 @@ const CANDIDATES = [
   '/usr/bin/chromium',
 ];
 export const EXT = path.resolve(import.meta.dirname, '../deslop');
-const NAME = JSON.parse(fs.readFileSync(EXT + '/manifest.json', 'utf8')).name;
+const NAME = 'Deslop';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function until(check, ms = 4000) {
@@ -31,7 +31,7 @@ export async function until(check, ms = 4000) {
 
 export function fakeWorld() {
   return {
-    videos: {}, // id -> { level, channel: { id, name, handle } }
+    videos: {}, // id -> { level, date, channel: { id, name, handle } }
     listed: [], // channel ids on the community list
     subscriptions: null, // null = signed out, otherwise channel ids
     moreSubscriptions: false,
@@ -53,7 +53,7 @@ export function nextResponse(world, id) {
     ? [{ metadataBadgeRenderer: { label: 'AI', accessibilityData: { label: 'AI: Content was made with AI' } } }] : undefined;
   return {
     contents: { twoColumnWatchNextResults: { results: { results: { contents: [
-      { videoPrimaryInfoRenderer: badge ? { badges: badge } : { title: text(id) } },
+      { videoPrimaryInfoRenderer: { title: text(id), ...(badge && { badges: badge }), ...(v.date && { dateText: { simpleText: v.date } }) } },
       { videoSecondaryInfoRenderer: {
         owner: { videoOwnerRenderer: { title: text(v.channel.name), navigationEndpoint: {
           browseEndpoint: { browseId: v.channel.id, canonicalBaseUrl: '/' + v.channel.handle } } } },
@@ -114,12 +114,12 @@ export function card(id, { data = false, channel, title = 'Title ' + id } = {}) 
 <h3><a id="video-title" href="/watch?v=${id}">${title}</a></h3></ytd-video-renderer>`;
 }
 
-export function lockup(id, channel) {
-  return `<yt-lockup-view-model id="${id}"><script>{ const d = ${JSON.stringify({ contentId: id, metadata: { lockupMetadataViewModel: {
+export function lockup(id, channel, { radio, mix } = {}) {
+  return `<yt-lockup-view-model id="${id}"><script>{ const d = ${JSON.stringify({ contentId: mix ? 'RD' + id : id, metadata: { lockupMetadataViewModel: {
     image: { tap: { browseEndpoint: { browseId: channel.id, canonicalBaseUrl: '/' + channel.handle } } },
     metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: channel.name } }] }] } } } } })};
 document.currentScript.parentElement.rawProps = { data: () => d }; }</script>
-<h3><a href="/watch?v=${id}">Title ${id}</a></h3></yt-lockup-view-model>`;
+<h3><a href="/watch?v=${id}${radio || mix ? `&list=RD${id}&start_radio=1` : ''}">Title ${id}</a></h3></yt-lockup-view-model>`;
 }
 
 export const short = (id) => `<ytm-shorts-lockup-view-model id="${id}"><a href="/shorts/${id}">${id}</a></ytm-shorts-lockup-view-model>`;
@@ -150,7 +150,7 @@ async function connect(url) {
   return { cmd, run, close: () => ws.close() };
 }
 
-export async function start({ ext = EXT, world = fakeWorld() } = {}) {
+export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US' } = {}) {
   const binary = CANDIDATES.find((p) => p && fs.existsSync(p));
   if (!binary) throw new Error('No browser found. Set BROWSER to Brave, Chromium or Chrome for Testing.');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-test-'));
@@ -183,8 +183,8 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
     fs.rmSync(profile + '/DevToolsActivePort', { force: true });
     browser = spawn(binary, ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--load-extension=${path.resolve(copy)}`,
       '--disable-features=DisableLoadExtensionCommandLineSwitch', `--host-resolver-rules=MAP * 127.0.0.1:${server.address().port}`,
-      '--ignore-certificate-errors', '--no-first-run', '--no-default-browser-check', '--window-size=1200,900', '--lang=en-US',
-      ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
+      '--ignore-certificate-errors', '--no-first-run', '--no-default-browser-check', '--window-size=1200,900', `--lang=${lang}`,
+      ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore', env: { ...process.env, LANGUAGE: lang.replace('-', '_') } }); // Linux reads LANGUAGE
     const port = await until(() => { try { return fs.readFileSync(profile + '/DevToolsActivePort', 'utf8').split('\n')[0]; } catch { return ''; } }, 20000);
     if (!port) throw new Error('The browser did not start');
     base = `http://127.0.0.1:${port}/json`;
@@ -193,7 +193,7 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
     const worker = await until(async () => {
       for (const t of (await targets()).filter((t) => t.url.endsWith('/' + ctx.worker))) {
         const w = await connect(t.webSocketDebuggerUrl).catch(() => null);
-        const name = await w?.run(() => chrome.runtime.getManifest().name).catch(() => '');
+        const name = await w?.run(() => chrome.runtime.getManifest().short_name).catch(() => '');
         w?.close();
         if (name === NAME) return t;
       }
@@ -236,6 +236,13 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
     if (old) await fetch(`${base}/close/${old.id}`);
     await ctx.popup.cmd('Page.reload').catch(() => {});
     await until(() => ctx.popup.run(() => typeof DEFAULTS === 'object' && document.readyState === 'complete').catch(() => false), 10000);
+  };
+  // Opens one of the extension's own pages in a new tab.
+  ctx.extensionPage = async (name) => {
+    const tab = await (await fetch(`${base}/new?chrome-extension://${ctx.id}/${name}`, { method: 'PUT' })).json();
+    const p = await connect(tab.webSocketDebuggerUrl);
+    await until(() => p.run(() => document.readyState === 'complete' && typeof DEFAULTS === 'object').catch(() => false), 10000);
+    return { ...p, close: async () => { p.close(); await fetch(`${base}/close/${tab.id}`); } };
   };
   // Closes tabs a link opened, and says how many there were.
   ctx.closeTabs = async (part) => {

@@ -61,6 +61,12 @@ try {
   for (const v of VIDEOS) if (!v.why) must(await t.visible(v.id), 'wrongly hidden: ' + v.title);
   await shoot('feed-after', { x: 0, y: 0, width: 1200, height: 250 });
 
+  await t.popup.run(() => chrome.storage.sync.set({ dim: true }));
+  await t.open('/');
+  await sleep(1600);
+  await shoot('feed-dimmed', { x: 0, y: 0, width: 1200, height: 520 });
+  await t.popup.run(() => chrome.storage.sync.clear());
+
   // Blocking by hand, on a channel nobody has listed yet. With the other filters off there is still something to block.
   await t.popup.run(() => chrome.storage.sync.set({ ai: false, community: false }));
   await size(560);

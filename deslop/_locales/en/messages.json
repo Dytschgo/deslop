@@ -1,0 +1,305 @@
+{
+  "lang": {
+    "message": "en"
+  },
+  "name": {
+    "message": "Deslop: Hide Shorts and AI Slop"
+  },
+  "description": {
+    "message": "Cleans up YouTube: hides Shorts, videos labelled as made with AI, and AI slop channels marked by you or the community."
+  },
+  "caption_one": {
+    "message": "slop video blocked"
+  },
+  "caption_other": {
+    "message": "slop videos blocked"
+  },
+  "recent": {
+    "message": "$1 today, $2 this week"
+  },
+  "start": {
+    "message": "Open YouTube to start"
+  },
+  "shorts": {
+    "message": "Hide Shorts"
+  },
+  "shortsNote": {
+    "message": "In feeds, search and the sidebar"
+  },
+  "ai": {
+    "message": "Hide AI videos"
+  },
+  "aiNote": {
+    "message": "Labelled by YouTube as made with AI"
+  },
+  "light": {
+    "message": "Animated or lightly altered too"
+  },
+  "lightNote": {
+    "message": "AI is only mentioned in the description"
+  },
+  "community": {
+    "message": "Hide community-listed"
+  },
+  "listLoading": {
+    "message": "Downloading the list…"
+  },
+  "listToday": {
+    "message": "$1 channels, updated today"
+  },
+  "listDate": {
+    "message": "$1 channels, updated $2"
+  },
+  "age": {
+    "message": "Only newer videos"
+  },
+  "ageNote": {
+    "message": "On the home page and in suggestions"
+  },
+  "age0": {
+    "message": "Any age"
+  },
+  "age7": {
+    "message": "Past week"
+  },
+  "age30": {
+    "message": "Past month"
+  },
+  "age180": {
+    "message": "Past 6 months"
+  },
+  "age365": {
+    "message": "Past year"
+  },
+  "age730": {
+    "message": "Past 2 years"
+  },
+  "age1825": {
+    "message": "Past 5 years"
+  },
+  "subscribed": {
+    "message": "Let my subscriptions through"
+  },
+  "subscribedNote": {
+    "message": "Even when they are labelled or listed as AI"
+  },
+  "words": {
+    "message": "Hide by word"
+  },
+  "wordsNote": {
+    "message": "Hides videos with these words in the title, except from channels you allowed."
+  },
+  "wordHint": {
+    "message": "Word or phrase"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "removeWord": {
+    "message": "Remove “$1”"
+  },
+  "wordsFull": {
+    "message": "You have reached the limit of $1 words."
+  },
+  "more": {
+    "message": "More options"
+  },
+  "dim": {
+    "message": "Dim instead of hide"
+  },
+  "dimNote": {
+    "message": "Shows the reason. Shorts and your own blocks stay hidden."
+  },
+  "warn": {
+    "message": "Warn me on AI video pages"
+  },
+  "warnNote": {
+    "message": "For links and autoplay"
+  },
+  "skip": {
+    "message": "Skip AI in autoplay"
+  },
+  "skipNote": {
+    "message": "Plays a suggestion that is not AI instead"
+  },
+  "hidden": {
+    "message": "Recently hidden"
+  },
+  "hiddenEmpty": {
+    "message": "Nothing yet. Channels Deslop hides show up here, so you can let one back in."
+  },
+  "mine": {
+    "message": "Your channels"
+  },
+  "mineEmpty": {
+    "message": "Hover over a video on YouTube and press Block slop, or press Alt+Shift+B on a focused video. The channel shows up here."
+  },
+  "always": {
+    "message": "Always shown"
+  },
+  "blockedForYou": {
+    "message": "Blocked for you"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "unblock": {
+    "message": "Unblock"
+  },
+  "allow": {
+    "message": "Allow"
+  },
+  "allowHint": {
+    "message": "Always show this channel"
+  },
+  "byAi": {
+    "message": "Labelled by YouTube"
+  },
+  "byCommunity": {
+    "message": "Community list"
+  },
+  "byWord": {
+    "message": "Your word “$1”"
+  },
+  "videos_one": {
+    "message": "$1 video"
+  },
+  "videos_other": {
+    "message": "$1 videos"
+  },
+  "report": {
+    "message": "Report to AiSList"
+  },
+  "reportNote": {
+    "message": "Deslop does not send reports. That stays off until AiSList has documented and approved it. You can fill in their form on GitHub yourself, with the channel, a reason and a video as evidence. Only report channels that mostly post AI content, not ones you just dislike."
+  },
+  "openFormMenu": {
+    "message": "Open the AiSList form"
+  },
+  "listBy": {
+    "message": "Community list by"
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "recapLink": {
+    "message": "Weekly recap"
+  },
+  "backupLink": {
+    "message": "Back up or restore"
+  },
+  "blockSlop": {
+    "message": "Block slop"
+  },
+  "blockHint": {
+    "message": "Hide everything from this channel (Alt+Shift+B)"
+  },
+  "blocked": {
+    "message": "Blocked $1"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "openForm": {
+    "message": "Open AiSList form"
+  },
+  "unblocked": {
+    "message": "$1 will show up again"
+  },
+  "saveFailed": {
+    "message": "Could not save that. Refresh the page and try again."
+  },
+  "noChannel": {
+    "message": "Could not find the channel for this video."
+  },
+  "whyMine": {
+    "message": "Blocked by you"
+  },
+  "whyCommunity": {
+    "message": "On the community list"
+  },
+  "whyAi": {
+    "message": "Made with AI"
+  },
+  "whyWord": {
+    "message": "Contains “$1”"
+  },
+  "whyOld": {
+    "message": "Older video"
+  },
+  "noteMine": {
+    "message": "Deslop: you blocked this channel."
+  },
+  "noteCommunity": {
+    "message": "Deslop: this channel is on the community list of AI slop."
+  },
+  "noteAi": {
+    "message": "Deslop: YouTube says AI was used to make or alter this video."
+  },
+  "skipped": {
+    "message": "Skipped an AI video"
+  },
+  "goBack": {
+    "message": "Go back"
+  },
+  "backupTitle": {
+    "message": "Back up or restore"
+  },
+  "backupNote": {
+    "message": "A backup holds your blocked and allowed channels, your words and your switches. It is a file on your computer and is not sent anywhere."
+  },
+  "save": {
+    "message": "Save a backup"
+  },
+  "saveNote": {
+    "message": "Channels: $1. Words: $2."
+  },
+  "restore": {
+    "message": "Restore a backup"
+  },
+  "restoreNote": {
+    "message": "Adds the channels and words from the file to the ones you have, and uses its switches."
+  },
+  "choose": {
+    "message": "Choose a file"
+  },
+  "restored": {
+    "message": "Restored. Channels: $1. Words: $2."
+  },
+  "notBackup": {
+    "message": "That is not a Deslop backup. Nothing was changed."
+  },
+  "recapHead": {
+    "message": "My week without slop"
+  },
+  "recapShorts": {
+    "message": "Shorts hidden"
+  },
+  "recapAi": {
+    "message": "Labelled as AI"
+  },
+  "recapMine": {
+    "message": "My own blocks"
+  },
+  "recapWords": {
+    "message": "My words"
+  },
+  "recapNote": {
+    "message": "The picture only holds these numbers, no channels or videos. It is made on your computer."
+  },
+  "recapEmpty": {
+    "message": "Nothing blocked in the last 7 days yet. Browse YouTube for a while and come back."
+  },
+  "savePicture": {
+    "message": "Save picture"
+  },
+  "copyPicture": {
+    "message": "Copy picture"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "copyFailed": {
+    "message": "Could not copy it. Save the picture instead."
+  }
+}

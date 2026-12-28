@@ -1,3 +1,5 @@
+importScripts('common.js');
+
 // Keeps the community list (AiSList, CC BY-NC 4.0, https://aisloplist.com) and your own
 // channel choices. The list is matched here, so channels you see are never sent anywhere.
 
@@ -85,6 +87,29 @@ function setChannel({ id, name, handle }, state) {
   });
 }
 
+function setWord(word, keep) {
+  return serialized(async () => {
+    const { words = [] } = await chrome.storage.local.get('words');
+    const others = words.filter((w) => foldText(w) !== foldText(word));
+    await save({ words: keep ? [...others, word].slice(-MAX_WORDS) : others });
+  });
+}
+
+// Adds a backup to what is here. If both know a channel, the newer choice wins.
+function restore(backup) {
+  return serialized(async () => {
+    const { channels = {}, words = [], recent = {} } = await chrome.storage.local.get(['channels', 'words', 'recent']);
+    for (const [id, c] of Object.entries(backup.channels)) {
+      if (!channels[id] || channels[id].at < c.at) channels[id] = c;
+      delete recent[id];
+    }
+    const known = new Set(words.map(foldText));
+    const added = backup.words.filter((w) => !known.has(foldText(w)));
+    await save({ channels, recent, words: [...words, ...added].slice(0, MAX_WORDS) });
+    await chrome.storage.sync.set(backup.settings);
+  });
+}
+
 // ---------- Upgrading ----------
 
 // Versions before 2.3 could send channels to AiSList, from a worker called background.js. Do not
@@ -98,13 +123,7 @@ serialized(() => chrome.storage.local.remove(['outbox', 'reports'])).catch(() =>
 
 // ---------- Counting ----------
 
-const KINDS = ['ai', 'community', 'mine', 'shorts'];
-
-function dayKey(daysAgo = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+const KINDS = ['ai', 'community', 'mine', 'words', 'shorts'];
 
 // Each video counts once a day, however often YouTube shows it.
 function count(items) {
@@ -114,14 +133,14 @@ function count(items) {
     stats ??= { total: {}, days: {} };
     if (seen?.day !== today) seen = { day: today, ids: {} };
     const day = (stats.days[today] ??= {});
-    for (const { id, kind, title, channel } of items) {
+    for (const { id, kind, title, channel, word } of items) {
       if (seen.ids[id] || !KINDS.includes(kind)) continue;
       seen.ids[id] = 1;
       day[kind] = (day[kind] || 0) + 1;
       stats.total[kind] = (stats.total[kind] || 0) + 1;
       // For the "Recently hidden" list. Your own blocks are already listed separately.
-      if (channel && (kind === 'ai' || kind === 'community')) {
-        recent[channel.id] = { name: channel.name, handle: channel.handle, title, kind, n: (recent[channel.id]?.n || 0) + 1, at: Date.now() };
+      if (channel && kind !== 'mine') {
+        recent[channel.id] = { name: channel.name, handle: channel.handle, title, kind, word, n: (recent[channel.id]?.n || 0) + 1, at: Date.now() };
       }
     }
     for (const key of Object.keys(stats.days)) if (key < dayKey(30)) delete stats.days[key];
@@ -134,8 +153,7 @@ function count(items) {
 
 // Today's slop on the toolbar icon.
 function showBadge(stats) {
-  const d = stats?.days[dayKey()] || {};
-  const n = (d.ai || 0) + (d.community || 0) + (d.mine || 0);
+  const n = slopIn(stats?.days[dayKey()]);
   chrome.action.setBadgeText({ text: !n ? '' : n < 1000 ? String(n) : `${Math.floor(n / 1000)}k` });
   chrome.action.setBadgeBackgroundColor({ color: '#171A0E' });
   chrome.action.setBadgeTextColor({ color: '#C4EE4C' });
@@ -147,6 +165,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     getList().then((l) => reply(l.ids.has(msg.id)), () => reply(false));
   } else if (msg.type === 'setChannel') {
     setChannel(msg.channel, msg.state).then(() => reply(true), () => reply(false));
+  } else if (msg.type === 'setWord') {
+    setWord(msg.word, msg.keep).then(() => reply(true), () => reply(false));
+  } else if (msg.type === 'restore') {
+    restore(msg.backup).then(() => reply(true), () => reply(false));
   } else if (msg.type === 'count') {
     count(msg.items).then(() => reply(true), () => reply(false));
   } else return false;
