@@ -18,12 +18,15 @@ const FAULTS = [
   ['checked videos stay invisible', 'hide.css', 'animation: yd-wait 1.2s;', 'opacity: 0;', 'never stay blank'],
   ['new videos not held back', 'hide.css', 'animation: yd-wait 1.2s;', '', 'never stay blank'],
   ['card channel not read', 'page.js', "card.setAttribute('data-yd-src', source)", 'void 0', 'known channels'],
-  ['full storage not cleaned', 'background.js', 'await tidy(2000);', '', 'storage is full'],
+  ['full storage not cleaned', 'worker.js', 'await tidy(2000);', '', 'storage is full'],
   ['double click opens a video', 'content.js', 'if (Date.now() > quietUntil || e.detail < 2) return;', 'return;', 'double clicks'],
   ['old checks overwrite new blocks', 'content.js', 'if (cardIds.get(card) !== id || latest.get(card) !== check) return;', 'if (cardIds.get(card) !== id) return;', 'not overwritten'],
-  ['undo does not cancel the report', 'background.js', 'return editOutbox((o) => { delete o[id]; });', 'return Promise.resolve();', 'automatic'],
-  ['reports can be sent twice', 'background.js', 'if (reports[id]?.ok) return reports[id];', '', 'sending a report'],
-  ['videos counted repeatedly', 'background.js', 'if (seen.ids[id] || ', 'if (', 'counts each'],
+  ['blocking contacts the submission service', 'worker.js', 'if (state) channels[id] =', "fetch('https://api.' + 'aisloplist.com', { method: 'POST', body: '{}' }).catch(() => {}); if (state) channels[id] =", 'double clicks'],
+  ['old queue and history kept', 'worker.js', "chrome.storage.local.remove(['outbox', 'reports'])", 'undefined', 'upgrading'],
+  ['old sending switch kept', 'worker.js', "chrome.storage.sync.remove(['autoReport', 'username'])", 'Promise.resolve()', 'upgrading'],
+  ['the form link carries the channel', 'content.js', "'Open AiSList form', REPORT_FORM", "'Open AiSList form', REPORT_FORM + '&title=' + channel.handle", 'form opens'],
+  ['blocking opens the form by itself', 'content.js', "  showToast(`Blocked ${channel.name}`, ...actions);", "  showToast(`Blocked ${channel.name}`, ...actions); toast.querySelector('a')?.click();", 'form opens'],
+  ['videos counted repeatedly', 'worker.js', 'if (seen.ids[id] || ', 'if (', 'counts each'],
 ];
 
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);

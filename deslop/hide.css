@@ -55,8 +55,8 @@ html[data-yd-community] [data-yd-channel="community"] { display: none !important
   border-radius: 14px; background: #171A0E; color: #F3F6E8; box-shadow: 0 4px 20px rgba(0, 0, 0, .45);
 }
 .yd-toast span { margin-right: 8px; padding: 6px 0; }
-.yd-toast button {
-  padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: #C4EE4C; font: inherit; cursor: pointer;
+.yd-toast :is(button, a) {
+  padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: #C4EE4C; font: inherit; text-decoration: none; cursor: pointer;
 }
-.yd-toast button:hover { background: rgba(196, 238, 76, .14); }
-:is(.yd-mark, .yd-watch, .yd-toast button):focus-visible { outline: 2px solid #C4EE4C; outline-offset: 2px; }
+.yd-toast :is(button, a):hover { background: rgba(196, 238, 76, .14); }
+:is(.yd-mark, .yd-watch, .yd-toast :is(button, a)):focus-visible { outline: 2px solid #C4EE4C; outline-offset: 2px; }

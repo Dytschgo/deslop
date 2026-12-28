@@ -43,9 +43,9 @@ Point at a video and press **Block slop**. Everything from that channel disappea
 
 ![A green Block slop button on a video thumbnail](screenshots/block-button.png)
 
-You can undo it, or send the channel to the AiSList volunteers so it can be hidden for everyone.
+You can undo it. If the channel mostly posts AI content, you can also open the form of the AiSList volunteers and report it yourself.
 
-![The video is gone and a message says Blocked Endless Sleep Rain, with Undo and Send to community](screenshots/block-undo.png)
+![The video is gone and a message says Blocked Endless Sleep Rain, with Undo and Open AiSList form](screenshots/block-undo.png)
 
 There is also a button next to **Subscribe** on a video's own page. From the keyboard, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> on a Mac).
 
@@ -56,7 +56,7 @@ Click the Deslop icon in the toolbar for the switches and counts. The number on 
 <table>
 <tr>
 <td valign="top"><img src="screenshots/menu-dark.png" width="300" alt="The menu: 1,284 slop videos blocked, and a switch for each filter"></td>
-<td valign="top"><img src="screenshots/menu-open.png" width="300" alt="The menu with every section open: Recently hidden, Your channels and Sending to the community"></td>
+<td valign="top"><img src="screenshots/menu-open.png" width="300" alt="The menu with every section open: Recently hidden, Your channels and Report to AiSList"></td>
 </tr>
 </table>
 
@@ -64,7 +64,13 @@ Click the Deslop icon in the toolbar for the switches and counts. The number on 
 
 - **Recently hidden** shows which channels were hidden and why. Press **Allow** if one was a mistake.
 - **Your channels** lists the channels you blocked or allowed.
-- **Sending to the community** can report every channel you block automatically. This is off unless you turn it on.
+- **Report to AiSList** links to AiSList's own form on GitHub.
+
+### Report a channel
+
+Blocking a channel only affects you. Deslop does not send reports: direct reporting is unavailable until AiSList has documented its submission service and approved Deslop using it.
+
+Until then, **Open AiSList form** opens [their form](https://github.com/Override92/AiSList/issues/new?template=report-ai-channel.md) in a new tab. Deslop fills in nothing. You need a GitHub account, the channel's handle, a reason and a video as evidence. The report is public once you submit it.
 
 ## How it decides
 
@@ -92,15 +98,14 @@ Search, the home feed and suggestions are filtered. Channel pages, playlists and
 
 The full [privacy policy](PRIVACY.md) in short:
 
-Deslop has no server, account or analytics. It connects to three places:
+Deslop has no server, account or analytics. It connects to two places:
 
 | Where | What for |
 | --- | --- |
 | **YouTube** | Asks about the videos on your page, without your account, so it does not affect your history or recommendations. To recognise your subscriptions, it reads your own YouTube pages while you are signed in. |
 | **GitHub** | Downloads the community list about twice a day. Channels are compared inside your browser. |
-| **AiSList** | Receives a report only when you press **Send to community** or turn on automatic sending: the channel, one example video and the name you chose, or "Anonymous". |
 
-Your blocks, counts and subscriptions stay in your browser. Your switches and report name use browser sync, if you have that turned on.
+Nothing is sent to AiSList. Your blocks, counts and subscriptions stay in your browser. Your switches use browser sync, if you have that turned on.
 
 ## Limits
 
@@ -119,19 +124,19 @@ Plain JavaScript, with no build step and no dependencies. The extension is in [`
 | `content.js` | Finds videos, checks them, and adds the buttons |
 | `page.js` | Reads which channel each video belongs to |
 | `subscriptions.js` | Works out whether you are subscribed |
-| `background.js` | Keeps the community list, your choices, the counts and reports |
+| `worker.js` | Keeps the community list, your choices and the counts |
 | `hide.css` | Does the actual hiding |
 | `popup.*` | The menu |
 
 The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/). Regular Chrome does not work, because it no longer lets scripts load extensions.
 
 ```sh
-node test/run.mjs         # 59 checks against a fake YouTube
-node test/faults.mjs      # breaks Deslop in 16 ways to check that the tests notice
+node test/run.mjs         # 91 checks against a fake YouTube
+node test/faults.mjs      # breaks Deslop in 19 ways to check that the tests notice
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 
-Set `BROWSER` to the browser's path if it is not found. The tests cannot reach YouTube or the report service.
+Set `BROWSER` to the browser's path if it is not found. The tests cannot reach YouTube, GitHub or AiSList, and they fail if Deslop tries to contact the submission service.
 
 ## License and credits
 

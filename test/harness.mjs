@@ -1,5 +1,5 @@
 // Starts a throwaway browser with the extension, where every host name leads to a fake
-// server on this machine. Nothing here can reach YouTube, GitHub or the report service.
+// server on this machine. Nothing here can reach YouTube, GitHub or AiSList.
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import https from 'node:https';
@@ -39,8 +39,6 @@ export function fakeWorld() {
     ignoreMask: false, // YouTube stops understanding the light request
     lookupDelay: 0,
     subscriptionDelay: 0,
-    reportStatus: 200,
-    reports: [],
     lookups: [],
     page: () => '',
   };
@@ -77,10 +75,6 @@ function answer(world, req, body) {
     // The extension refuses lists that look too short, so pad it.
     const filler = Array.from({ length: 1200 }, (_, i) => 'UCfiller' + String(i).padStart(16, '0'));
     return [200, 'text/plain', ['! Title: test', ...world.listed, ...filler].join('\n')];
-  }
-  if (host === 'api.aisloplist.com') {
-    world.reports.push(JSON.parse(body));
-    return [world.reportStatus, 'application/json', '{}'];
   }
   if (host !== 'www.youtube.com') return [404, 'text/plain', ''];
   if (url.pathname === '/youtubei/v1/next') {
@@ -139,7 +133,10 @@ async function connect(url) {
   let n = 0;
   const waiting = {};
   ws.onmessage = (m) => { const d = JSON.parse(m.data); waiting[d.id]?.(d); delete waiting[d.id]; };
+  // A closing browser may hang up before it answers.
+  ws.onclose = () => { for (const id in waiting) { waiting[id]({ error: { message: 'connection closed' } }); delete waiting[id]; } };
   const cmd = (method, params = {}) => new Promise((ok, no) => {
+    if (ws.readyState !== WebSocket.OPEN) return no(new Error(`${method}: connection closed`));
     const id = ++n;
     waiting[id] = (d) => (d.error ? no(new Error(`${method}: ${d.error.message}`)) : ok(d.result));
     ws.send(JSON.stringify({ id, method, params }));
@@ -159,11 +156,14 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-test-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=test',
     '-keyout', tmp + '/key.pem', '-out', tmp + '/cert.pem'], { stdio: 'ignore' });
-  const ctx = { world };
+  const copy = tmp + '/ext'; // so a test can change the files
+  fs.cpSync(ext, copy, { recursive: true });
+  const ctx = { world, ext: copy, requests: [] }; // requests: everything the browser asked for, never cleared
   const server = https.createServer({ key: fs.readFileSync(tmp + '/key.pem'), cert: fs.readFileSync(tmp + '/cert.pem') }, (req, res) => {
     let body = '';
     req.on('data', (d) => { body += d; });
     req.on('end', () => {
+      ctx.requests.push({ host: req.headers.host.split(':')[0], method: req.method, url: req.url, referer: req.headers.referer, body });
       const [status, type, content, extra] = answer(ctx.world, req, body);
       const wait = req.url.startsWith('/youtubei') ? ctx.world.lookupDelay :
         req.url.startsWith('/feed/channels') ? ctx.world.subscriptionDelay : 0;
@@ -179,8 +179,9 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
   let base;
 
   async function launch() {
+    ctx.worker = JSON.parse(fs.readFileSync(copy + '/manifest.json', 'utf8')).background.service_worker;
     fs.rmSync(profile + '/DevToolsActivePort', { force: true });
-    browser = spawn(binary, ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--load-extension=${ext}`,
+    browser = spawn(binary, ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--load-extension=${path.resolve(copy)}`,
       '--disable-features=DisableLoadExtensionCommandLineSwitch', `--host-resolver-rules=MAP * 127.0.0.1:${server.address().port}`,
       '--ignore-certificate-errors', '--no-first-run', '--no-default-browser-check', '--window-size=1200,900', '--lang=en-US',
       ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
@@ -190,7 +191,7 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
     const targets = async () => (await fetch(base)).json();
     // Some browsers bring extensions of their own, so ask each worker for its name.
     const worker = await until(async () => {
-      for (const t of (await targets()).filter((t) => t.url.endsWith('/background.js'))) {
+      for (const t of (await targets()).filter((t) => t.url.endsWith('/' + ctx.worker))) {
         const w = await connect(t.webSocketDebuggerUrl).catch(() => null);
         const name = await w?.run(() => chrome.runtime.getManifest().name).catch(() => '');
         w?.close();
@@ -231,10 +232,16 @@ export async function start({ ext = EXT, world = fakeWorld() } = {}) {
   };
   // Restarts the background worker so it forgets everything it held in memory.
   ctx.reloadExtension = async () => {
-    const old = (await (await fetch(base)).json()).find((t) => t.url === `chrome-extension://${ctx.id}/background.js`);
+    const old = (await (await fetch(base)).json()).find((t) => t.url === `chrome-extension://${ctx.id}/${ctx.worker}`);
     if (old) await fetch(`${base}/close/${old.id}`);
     await ctx.popup.cmd('Page.reload').catch(() => {});
     await until(() => ctx.popup.run(() => typeof DEFAULTS === 'object' && document.readyState === 'complete').catch(() => false), 10000);
+  };
+  // Closes tabs a link opened, and says how many there were.
+  ctx.closeTabs = async (part) => {
+    const tabs = (await (await fetch(base)).json()).filter((t) => t.type === 'page' && t.url.includes(part));
+    for (const t of tabs) await fetch(`${base}/close/${t.id}`);
+    return tabs.length;
   };
   ctx.restartBrowser = async (whileClosed) => {
     await ctx.page.cmd('Browser.close').catch(() => {});

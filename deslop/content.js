@@ -2,7 +2,7 @@
 // say which videos carry YouTube's "Made with AI" label, so we ask YouTube's own
 // metadata endpoint about each video as it nears the screen and cache the answer.
 // The same lookup tells us the channel, which is checked against your own choices
-// and the community list (see background.js).
+// and the community list (see worker.js).
 
 const CARDS = [
   'ytd-rich-item-renderer',
@@ -319,10 +319,12 @@ const toast = make('div', 'yd-toast');
 toast.setAttribute('role', 'status');
 let toastTimer;
 function showToast(text, ...actions) {
-  toast.replaceChildren(make('span', '', text), ...actions.map(([label, run]) => {
-    const b = make('button', '', label);
-    b.addEventListener('click', () => { toast.remove(); run(); });
-    return b;
+  toast.replaceChildren(make('span', '', text), ...actions.map(([label, action]) => {
+    const link = typeof action === 'string';
+    const el = make(link ? 'a' : 'button', '', label);
+    if (link) Object.assign(el, { href: action, target: '_blank', rel: 'noopener noreferrer' });
+    el.addEventListener('click', () => { toast.remove(); if (!link) action(); });
+    return el;
   }));
   document.body.append(toast);
   clearTimeout(toastTimer);
@@ -340,35 +342,15 @@ async function saveChannel(channel, state) {
 }
 
 async function markChannel(videoId, known, byKeyboard) {
-  const found = known || (await getInfo(videoId).catch(() => null))?.channel;
-  if (!found) return showToast('Could not find the channel for this video.');
-  const channel = { ...found, video: videoId };
+  const channel = known || (await getInfo(videoId).catch(() => null))?.channel;
+  if (!channel) return showToast('Could not find the channel for this video.');
   const before = channels[channel.id]?.state;
   if (!await saveChannel(channel, 'block')) return;
-  const undo = ['Undo', () => {
-    chrome.runtime.sendMessage({ type: 'cancelReport', id: channel.id }).catch(() => {});
-    saveChannel(channel, before);
-  }];
-  if (await isListed(channel.id)) {
-    showToast(`Blocked ${channel.name}`, undo);
-  } else if (settings.autoReport) {
-    chrome.runtime.sendMessage({ type: 'scheduleReport', channel }).catch(() => {});
-    showToast(`Blocked ${channel.name}. Sending to the community list`, undo);
-  } else {
-    showToast(`Blocked ${channel.name}`, undo, ['Send to community', () => sendToCommunity(channel)]);
-  }
+  const actions = [['Undo', () => saveChannel(channel, before)]];
+  if (!await isListed(channel.id)) actions.push(['Open AiSList form', REPORT_FORM]);
+  showToast(`Blocked ${channel.name}`, ...actions);
   // The focused video just vanished, so put keyboard users on Undo.
   if (byKeyboard) toast.querySelector('button')?.focus();
-}
-
-async function sendToCommunity(channel) {
-  showToast('Sending…');
-  const result = await chrome.runtime.sendMessage({ type: 'report', channel })
-    .catch(() => ({ ok: false, message: 'Refresh the page and try again' }));
-  if (result.ok) return showToast(`${channel.name}: ${result.message.toLowerCase()}`);
-  showToast(result.message,
-    ['Try again', () => sendToCommunity(channel)],
-    ['Use the form', () => window.open(reportUrl(channel), '_blank', 'noopener')]);
 }
 
 // One floating button that follows the hovered video, so YouTube's own cards stay untouched.
@@ -436,7 +418,7 @@ watchButton.addEventListener('click', async () => {
   const { channel } = await getInfo(id);
   // A channel on the community list needs an explicit exception; otherwise just forget it.
   const state = await isListed(channel.id) ? 'allow' : undefined;
-  if (await saveChannel({ ...channel, video: id }, state)) showToast(`${channel.name} will show up again`);
+  if (await saveChannel(channel, state)) showToast(`${channel.name} will show up again`);
 });
 async function updateWatchButton() {
   const id = location.pathname === '/watch' && new URLSearchParams(location.search).get('v');

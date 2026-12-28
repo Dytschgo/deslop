@@ -1,6 +1,6 @@
 # Deslop privacy policy
 
-Last updated: 24 December 2026
+Last updated: 26 December 2026
 
 Deslop is a free browser extension that hides Shorts and AI-made videos on YouTube. It has no server, no account, no ads and no analytics. The developer receives no data from it.
 
@@ -8,14 +8,14 @@ Deslop is a free browser extension that hides Shorts and AI-made videos on YouTu
 
 Deslop saves these on your device:
 
-- your switches, and the name you chose for reports
-- the channels you blocked or allowed, and the reports you sent
-- counts of hidden videos, and up to 40 recently hidden channels with an example video
+- your switches
+- the channels you blocked or allowed
+- counts of hidden videos, and up to 40 recently hidden channels with the title of one video
 - which videos were already checked, so they are not checked again
 - the channels you subscribe to, read from your own YouTube pages, so they are not hidden
 - a copy of the community list
 
-Your switches and report name use the browser's sync storage. If browser sync is on, your browser's maker copies them to your other devices.
+Your switches use the browser's sync storage. If browser sync is on, your browser's maker copies them to your other devices.
 
 ## What leaves your browser
 
@@ -24,11 +24,14 @@ Your switches and report name use the browser's sync storage. If browser sync is
 | YouTube | The IDs of videos on the page you are viewing | While you browse YouTube with Deslop on | To find out whether YouTube labels them as made with AI, and which channel they belong to. Sent without your YouTube login. |
 | YouTube | Requests for your subscriptions page and, if needed, a video's page | When a channel is about to be hidden and **Let my subscriptions through** is on | To avoid hiding channels you subscribe to. Sent with your YouTube login, as when you open those pages yourself. |
 | GitHub | A download request with no information about you or what you watch | About twice a day | To update the community list. |
-| AiSList (`api.aisloplist.com`) | The channel's handle, the address of one example video, and the name you chose, or "Anonymous" | Only when you press **Send to community** or **Send**, or for each channel you block if you turned on **Send every channel I block**, which is off by default | So volunteers can review the channel for the community list. |
 
-As with any internet request, these services can see your IP address. They handle what they receive under their own policies: [YouTube](https://policies.google.com/privacy), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) and [AiSList](https://aisloplist.com/bot_pp.html). AiSList may publish reports and keep them indefinitely, so do not use a name you want to keep private.
+As with any internet request, these services can see your IP address. They handle what they receive under their own policies: [YouTube](https://policies.google.com/privacy) and [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
-If you choose the GitHub form instead, Deslop opens it with the channel and example video filled in. Nothing is sent until you submit it.
+## Reporting a channel
+
+Deslop does not send reports. **Open AiSList form** opens AiSList's form on GitHub in a new tab, only when you press it. Deslop adds nothing about you, the channel or the video. What you write there is public once you submit it.
+
+Versions before 2.3 could send reports to AiSList. Updating deletes the old sending switch, report name, waiting reports and report history without sending anything. Blocks made with an older version may still include the address of an example video, which stays in your browser.
 
 ## What Deslop does not do
 
@@ -38,7 +41,7 @@ Deslop's use of information complies with the [Chrome Web Store User Data Policy
 
 ## Deleting your data
 
-Removing Deslop from your browser deletes what it saved on that device. You can remove single channels in the menu, under **Your channels**. To ask about a report you already sent, contact [AiSList](https://github.com/Override92/AiSList/issues).
+Removing Deslop from your browser deletes what it saved on that device. You can remove single channels in the menu, under **Your channels**. To ask about a report sent with an older version, contact [AiSList](https://github.com/Override92/AiSList/issues).
 
 ## Changes and contact
 
