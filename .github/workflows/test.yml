@@ -7,6 +7,13 @@ permissions:
   contents: read
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { site: YouTube, suite: node test/run.mjs, faults: node test/faults.mjs }
+          - { site: Instagram, suite: node test/instagram.mjs, faults: node test/faults.mjs 1/1 instagram }
+    name: ${{ matrix.site }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -16,5 +23,5 @@ jobs:
           node-version: 24
       - name: Get a browser that can load extensions
         run: echo "BROWSER=$(npx --yes @puppeteer/browsers@2.10.0 install chrome@stable --path "$RUNNER_TEMP/chrome" | tail -1 | cut -d' ' -f2-)" >> "$GITHUB_ENV"
-      - run: node test/run.mjs
-      - run: node test/faults.mjs
+      - run: ${{ matrix.suite }}
+      - run: ${{ matrix.faults }}

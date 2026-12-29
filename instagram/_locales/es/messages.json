@@ -1,0 +1,143 @@
+{
+  "lang": {
+    "message": "es"
+  },
+  "name": {
+    "message": "Deslop para Instagram: oculta IA y Reels"
+  },
+  "title": {
+    "message": "Deslop para Instagram"
+  },
+  "description": {
+    "message": "Limpia instagram.com: oculta publicaciones de IA, Reels, cuentas que bloqueas y textos con tus palabras."
+  },
+  "caption_one": {
+    "message": "publicación basura bloqueada"
+  },
+  "caption_other": {
+    "message": "publicaciones basura bloqueadas"
+  },
+  "start": {
+    "message": "Abre Instagram para empezar"
+  },
+  "ai": {
+    "message": "Ocultar publicaciones de IA"
+  },
+  "aiNote": {
+    "message": "Etiquetadas como IA por Instagram"
+  },
+  "reels": {
+    "message": "Ocultar Reels"
+  },
+  "reelsNote": {
+    "message": "En el feed, Explorar y el menú"
+  },
+  "followed": {
+    "message": "Dejar pasar las cuentas que sigo"
+  },
+  "followedNote": {
+    "message": "Incluso sus publicaciones de IA y Reels"
+  },
+  "dimNote": {
+    "message": "Muestra el motivo. Los Reels y tus bloqueos siguen ocultos."
+  },
+  "wordsNote": {
+    "message": "Oculta publicaciones con estas palabras en el texto, salvo de cuentas que permitiste."
+  },
+  "hiddenEmpty": {
+    "message": "Nada todavía. Las cuentas ocultadas aparecen aquí para que puedas recuperarlas."
+  },
+  "mine": {
+    "message": "Tus cuentas"
+  },
+  "mineEmpty": {
+    "message": "Apunta a una publicación y pulsa «Bloquear basura», o usa Alt+Mayús+B. La cuenta aparece aquí."
+  },
+  "allowHint": {
+    "message": "Mostrar siempre esta cuenta"
+  },
+  "byAi": {
+    "message": "Etiquetada por Instagram"
+  },
+  "posts_one": {
+    "message": "$1 publicación"
+  },
+  "posts_other": {
+    "message": "$1 publicaciones"
+  },
+  "blockHint": {
+    "message": "Ocultar todo de esta cuenta (Alt+Mayús+B)"
+  },
+  "unofficial": {
+    "message": "Sin relación con Instagram ni Meta."
+  },
+  "recent": {
+    "message": "$1 hoy, $2 esta semana"
+  },
+  "words": {
+    "message": "Ocultar por palabra"
+  },
+  "wordHint": {
+    "message": "Palabra o frase"
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "removeWord": {
+    "message": "Quitar «$1»"
+  },
+  "wordsFull": {
+    "message": "Has llegado al límite de $1 palabras."
+  },
+  "dim": {
+    "message": "Atenuar en vez de ocultar"
+  },
+  "remove": {
+    "message": "Quitar"
+  },
+  "unblock": {
+    "message": "Desbloquear"
+  },
+  "allow": {
+    "message": "Permitir"
+  },
+  "hidden": {
+    "message": "Ocultadas hace poco"
+  },
+  "always": {
+    "message": "Siempre visible"
+  },
+  "blockedForYou": {
+    "message": "Bloqueada para ti"
+  },
+  "byWord": {
+    "message": "Tu palabra «$1»"
+  },
+  "privacy": {
+    "message": "Privacidad"
+  },
+  "blockSlop": {
+    "message": "Bloquear basura"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "whyMine": {
+    "message": "Bloqueado por ti"
+  },
+  "whyWord": {
+    "message": "Contiene «$1»"
+  },
+  "whyAi": {
+    "message": "Hecho con IA"
+  },
+  "saveFailed": {
+    "message": "No se pudo guardar. Recarga la página e inténtalo de nuevo."
+  },
+  "blocked": {
+    "message": "Has bloqueado a $1"
+  },
+  "unblocked": {
+    "message": "$1 volverá a aparecer"
+  }
+}

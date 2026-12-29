@@ -145,6 +145,19 @@ Nothing is sent to AiSList. Your blocks, words, counts and subscriptions stay in
 - **A YouTube redesign can break it.** If that happens, please [open an issue](https://github.com/Dytschgo/deslop/issues).
 - **Signed-in home feeds and real subscription lists** have not been formally tested yet.
 
+## Deslop for Instagram
+
+A second, separate extension for instagram.com lives in [`instagram`](instagram). It is new and not in the Chrome Web Store yet. To try it, follow **Install from the source code instead** above and choose the `instagram` folder.
+
+- **AI posts** go when Instagram labels the post or the whole account as AI.
+- **Reels** can go from the feed, Explore and the sidebar. This is off until you switch it on.
+- **Accounts you block** go with one click on **Block slop**, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
+- **Words you choose** hide posts by their caption.
+
+Accounts you follow stay visible unless you block them or a caption contains one of your words. Profiles you open yourself are never filtered. AI that Instagram has not labelled still gets through, and it cannot change the phone app.
+
+It only reads what Instagram already sent to the page and makes no requests of its own. See its [privacy policy](PRIVACY-INSTAGRAM.md). It is not affiliated with Instagram or Meta.
+
 ## For developers
 
 Plain JavaScript, with no build step and no dependencies. The extension is in [`deslop/`](deslop):
@@ -166,6 +179,8 @@ The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Tes
 ```sh
 node test/run.mjs         # 165 checks against a fake YouTube
 node test/faults.mjs      # breaks Deslop in 34 ways to check that the tests notice
+node test/instagram.mjs   # the same for the Instagram extension, 56 checks
+node test/faults.mjs 1/1 instagram  # and 18 ways to break it
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 

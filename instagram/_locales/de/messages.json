@@ -1,0 +1,143 @@
+{
+  "lang": {
+    "message": "de"
+  },
+  "name": {
+    "message": "Deslop für Instagram: KI-Posts und Reels ausblenden"
+  },
+  "title": {
+    "message": "Deslop für Instagram"
+  },
+  "description": {
+    "message": "Räumt instagram.com auf: blendet KI-Posts, Reels, blockierte Konten und Beiträge mit deinen Wörtern aus."
+  },
+  "caption_one": {
+    "message": "Slop-Beitrag blockiert"
+  },
+  "caption_other": {
+    "message": "Slop-Beiträge blockiert"
+  },
+  "start": {
+    "message": "Öffne Instagram, um zu starten"
+  },
+  "ai": {
+    "message": "KI-Beiträge ausblenden"
+  },
+  "aiNote": {
+    "message": "Von Instagram als KI markiert"
+  },
+  "reels": {
+    "message": "Reels ausblenden"
+  },
+  "reelsNote": {
+    "message": "Im Feed, in Entdecken und im Menü"
+  },
+  "followed": {
+    "message": "Gefolgte Konten durchlassen"
+  },
+  "followedNote": {
+    "message": "Auch ihre KI-Beiträge und Reels"
+  },
+  "dimNote": {
+    "message": "Zeigt den Grund. Reels und deine Blockierungen bleiben weg."
+  },
+  "wordsNote": {
+    "message": "Blendet Beiträge mit diesen Wörtern im Text aus, außer von Konten, die du erlaubt hast."
+  },
+  "hiddenEmpty": {
+    "message": "Noch nichts. Ausgeblendete Konten erscheinen hier, damit du sie wieder zulassen kannst."
+  },
+  "mine": {
+    "message": "Deine Konten"
+  },
+  "mineEmpty": {
+    "message": "Zeige auf einen Beitrag und drücke „Slop blockieren“ oder Alt+Umschalt+B. Das Konto erscheint dann hier."
+  },
+  "allowHint": {
+    "message": "Dieses Konto immer zeigen"
+  },
+  "byAi": {
+    "message": "Von Instagram markiert"
+  },
+  "posts_one": {
+    "message": "$1 Beitrag"
+  },
+  "posts_other": {
+    "message": "$1 Beiträge"
+  },
+  "blockHint": {
+    "message": "Alles von diesem Konto ausblenden (Alt+Umschalt+B)"
+  },
+  "unofficial": {
+    "message": "Gehört nicht zu Instagram oder Meta."
+  },
+  "recent": {
+    "message": "$1 heute, $2 diese Woche"
+  },
+  "words": {
+    "message": "Nach Wörtern ausblenden"
+  },
+  "wordHint": {
+    "message": "Wort oder Ausdruck"
+  },
+  "add": {
+    "message": "Hinzufügen"
+  },
+  "removeWord": {
+    "message": "„$1“ entfernen"
+  },
+  "wordsFull": {
+    "message": "Du hast das Limit von $1 Wörtern erreicht."
+  },
+  "dim": {
+    "message": "Abdunkeln statt ausblenden"
+  },
+  "remove": {
+    "message": "Entfernen"
+  },
+  "unblock": {
+    "message": "Freigeben"
+  },
+  "allow": {
+    "message": "Erlauben"
+  },
+  "hidden": {
+    "message": "Kürzlich ausgeblendet"
+  },
+  "always": {
+    "message": "Immer sichtbar"
+  },
+  "blockedForYou": {
+    "message": "Für dich blockiert"
+  },
+  "byWord": {
+    "message": "Dein Wort „$1“"
+  },
+  "privacy": {
+    "message": "Datenschutz"
+  },
+  "blockSlop": {
+    "message": "Slop blockieren"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "whyMine": {
+    "message": "Von dir blockiert"
+  },
+  "whyWord": {
+    "message": "Enthält „$1“"
+  },
+  "whyAi": {
+    "message": "Mit KI erstellt"
+  },
+  "saveFailed": {
+    "message": "Das konnte nicht gespeichert werden. Lade die Seite neu und versuche es noch einmal."
+  },
+  "blocked": {
+    "message": "$1 blockiert"
+  },
+  "unblocked": {
+    "message": "$1 wird wieder angezeigt"
+  }
+}

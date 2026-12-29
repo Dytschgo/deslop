@@ -1,0 +1,143 @@
+{
+  "lang": {
+    "message": "fr"
+  },
+  "name": {
+    "message": "Deslop pour Instagram : masquer l’IA et les Reels"
+  },
+  "title": {
+    "message": "Deslop pour Instagram"
+  },
+  "description": {
+    "message": "Nettoie instagram.com : masque les posts signalés comme IA, les Reels, les comptes bloqués et vos mots."
+  },
+  "caption_one": {
+    "message": "post indésirable bloqué"
+  },
+  "caption_other": {
+    "message": "posts indésirables bloqués"
+  },
+  "start": {
+    "message": "Ouvrez Instagram pour commencer"
+  },
+  "ai": {
+    "message": "Masquer les posts IA"
+  },
+  "aiNote": {
+    "message": "Signalés comme IA par Instagram"
+  },
+  "reels": {
+    "message": "Masquer les Reels"
+  },
+  "reelsNote": {
+    "message": "Dans le fil, Explorer et le menu"
+  },
+  "followed": {
+    "message": "Laisser passer mes abonnements"
+  },
+  "followedNote": {
+    "message": "Même leurs posts IA et leurs Reels"
+  },
+  "dimNote": {
+    "message": "Affiche la raison. Les Reels et vos blocages restent masqués."
+  },
+  "wordsNote": {
+    "message": "Masque les posts dont la légende contient ces mots, sauf ceux des comptes autorisés."
+  },
+  "hiddenEmpty": {
+    "message": "Rien pour l’instant. Les comptes masqués apparaissent ici, pour que vous puissiez les rétablir."
+  },
+  "mine": {
+    "message": "Vos comptes"
+  },
+  "mineEmpty": {
+    "message": "Pointez un post et cliquez sur « Bloquer », ou appuyez sur Alt+Maj+B. Le compte apparaît ici."
+  },
+  "allowHint": {
+    "message": "Toujours afficher ce compte"
+  },
+  "byAi": {
+    "message": "Signalé par Instagram"
+  },
+  "posts_one": {
+    "message": "$1 post"
+  },
+  "posts_other": {
+    "message": "$1 posts"
+  },
+  "blockHint": {
+    "message": "Tout masquer de ce compte (Alt+Maj+B)"
+  },
+  "unofficial": {
+    "message": "Non affilié à Instagram ni à Meta."
+  },
+  "recent": {
+    "message": "$1 aujourd’hui, $2 cette semaine"
+  },
+  "words": {
+    "message": "Masquer par mot"
+  },
+  "wordHint": {
+    "message": "Mot ou expression"
+  },
+  "add": {
+    "message": "Ajouter"
+  },
+  "removeWord": {
+    "message": "Supprimer « $1 »"
+  },
+  "wordsFull": {
+    "message": "Vous avez atteint la limite de $1 mots."
+  },
+  "dim": {
+    "message": "Estomper au lieu de masquer"
+  },
+  "remove": {
+    "message": "Supprimer"
+  },
+  "unblock": {
+    "message": "Débloquer"
+  },
+  "allow": {
+    "message": "Autoriser"
+  },
+  "hidden": {
+    "message": "Masqués récemment"
+  },
+  "always": {
+    "message": "Toujours affiché"
+  },
+  "blockedForYou": {
+    "message": "Bloqué pour vous"
+  },
+  "byWord": {
+    "message": "Votre mot « $1 »"
+  },
+  "privacy": {
+    "message": "Confidentialité"
+  },
+  "blockSlop": {
+    "message": "Bloquer"
+  },
+  "undo": {
+    "message": "Annuler"
+  },
+  "whyMine": {
+    "message": "Bloquée par vous"
+  },
+  "whyWord": {
+    "message": "Contient « $1 »"
+  },
+  "whyAi": {
+    "message": "Créée avec l’IA"
+  },
+  "saveFailed": {
+    "message": "Enregistrement impossible. Actualisez la page et réessayez."
+  },
+  "blocked": {
+    "message": "$1 : compte bloqué"
+  },
+  "unblocked": {
+    "message": "$1 : compte à nouveau visible"
+  }
+}

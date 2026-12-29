@@ -1,5 +1,5 @@
 // Starts a throwaway browser with the extension, where every host name leads to a fake
-// server on this machine. Nothing here can reach YouTube, GitHub or AiSList.
+// server on this machine. Nothing here can reach YouTube, Instagram, GitHub or AiSList.
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import https from 'node:https';
@@ -71,6 +71,7 @@ const initialData = (data) => `<script>var ytInitialData = ${JSON.stringify(data
 function answer(world, req, body) {
   const host = req.headers.host.split(':')[0];
   const url = new URL(req.url, 'https://' + host);
+  if (world.answer) return world.answer(host, url); // a site other than YouTube
   if (host === 'raw.githubusercontent.com') {
     // The extension refuses lists that look too short, so pad it.
     const filler = Array.from({ length: 1200 }, (_, i) => 'UCfiller' + String(i).padStart(16, '0'));
@@ -150,7 +151,7 @@ async function connect(url) {
   return { cmd, run, close: () => ws.close() };
 }
 
-export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US' } = {}) {
+export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US', site = 'www.youtube.com' } = {}) {
   const binary = CANDIDATES.find((p) => p && fs.existsSync(p));
   if (!binary) throw new Error('No browser found. Set BROWSER to Brave, Chromium or Chrome for Testing.');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-test-'));
@@ -212,8 +213,8 @@ export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US' } =
   ctx.get = (key) => ctx.popup.run((k) => chrome.storage.local.get(k).then((o) => o[k]), key);
   ctx.open = async (url) => {
     await ctx.page.cmd('Page.bringToFront');
-    await ctx.page.cmd('Page.navigate', { url: 'https://www.youtube.com' + url });
-    await until(() => ctx.page.run(() => document.readyState === 'complete' && location.host === 'www.youtube.com').catch(() => false));
+    await ctx.page.cmd('Page.navigate', { url: `https://${site}` + url });
+    await until(() => ctx.page.run((s) => document.readyState === 'complete' && location.host === s, site).catch(() => false));
   };
   ctx.visible = (id) => ctx.page.run((i) => {
     const el = document.getElementById(i);
@@ -262,7 +263,8 @@ export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US' } =
     server.closeAllConnections();
     server.close();
     await sleep(100);
-    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+    // Windows can hold on to a closed browser's files for a moment. A leftover folder is not a failed test.
+    try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { console.warn('Left behind: ' + tmp, e.code); }
   };
   return ctx;
 }

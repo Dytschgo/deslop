@@ -1,0 +1,36 @@
+/* content.js sets data-di-on on <html> where filters apply, and data-di-hide on each caught post. */
+
+html[data-di-reels] a[href="/reels/"] { display: none !important; }
+
+html[data-di-on]:not([data-di-dim]) [data-di-hide],
+/* What you blocked yourself, and Reels, always go. */
+html[data-di-on] [data-di-hide="mine"],
+html[data-di-on] [data-di-hide="reels"] { display: none !important; }
+
+/* Dimmed instead: faded, with the reason on top, and back to normal while you point at it. */
+html[data-di-on][data-di-dim] [data-di-hide] {
+  position: relative;
+  & > * { opacity: .16; filter: grayscale(1); transition: opacity .15s; }
+  &:is(:hover, :focus-within) > * { opacity: 1; filter: none; }
+  &::after {
+    content: attr(data-di-why); position: absolute; z-index: 1; top: 8px; left: 8px; max-width: calc(100% - 16px); box-sizing: border-box;
+    padding: 4px 10px; overflow: hidden; border-radius: 12px; background: #171A0E; color: #C4EE4C; pointer-events: none;
+    font: 500 12px/18px system-ui, sans-serif; text-overflow: ellipsis; white-space: nowrap;
+  }
+}
+
+.di-mark, .di-toast { font: 500 14px/20px system-ui, sans-serif; }
+.di-mark {
+  position: fixed; z-index: 2100; padding: 6px 12px; border: 0; border-radius: 16px;
+  background: #A9D62B; color: #171A0E; cursor: pointer; box-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
+.di-mark:hover { background: #C4EE4C; }
+.di-toast {
+  position: fixed; z-index: 2200; left: 24px; bottom: 24px; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 8px; box-sizing: border-box; max-width: min(560px, calc(100vw - 48px)); padding: 10px 12px 10px 18px;
+  border-radius: 14px; background: #171A0E; color: #F3F6E8; box-shadow: 0 4px 20px rgba(0, 0, 0, .45);
+}
+.di-toast span { margin-right: 8px; padding: 6px 0; }
+.di-toast button { padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: #C4EE4C; font: inherit; cursor: pointer; }
+.di-toast button:hover { background: rgba(196, 238, 76, .14); }
+:is(.di-mark, .di-toast button):focus-visible { outline: 2px solid #C4EE4C; outline-offset: 2px; }

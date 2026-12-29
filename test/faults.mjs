@@ -1,10 +1,12 @@
 // Breaks the extension on purpose, one fault at a time, and checks that the suite notices.
 // `node test/faults.mjs 2/4` runs the second of four parts, so parts can run side by side.
+// `node test/faults.mjs 1/1 instagram` does the same for the Instagram extension.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { EXT } from './harness.mjs';
 import { run } from './run.mjs';
+import { run as runInstagram, EXT as INSTAGRAM } from './instagram.mjs';
 
 // [what breaks, file, original, replacement, which test should catch it]
 const FAULTS = [
@@ -44,18 +46,40 @@ const FAULTS = [
   ['broken backups accepted', 'backup.js', "!['block', 'allow'].includes(c?.state)", 'false', 'backup'],
 ];
 
+const INSTAGRAM_FAULTS = [
+  ['post label ignored', 'page.js', "if (label && !/^none$/i.test(label.gen_ai_detection_method || '')) return true;", '', 'in the feed'],
+  ['account label ignored', 'page.js', 'user.aigm_account_label_info?.is_enabled === true', 'false', 'in the feed'],
+  ['"NONE" taken for a label', 'page.js', "!/^none$/i.test(label.gen_ai_detection_method || '')", 'true', 'in the feed'],
+  ['later posts not read', 'page.js', 'read(this.responseText)', 'void 0', 'in Explore'],
+  ['several values per answer not read', 'page.js', "return t.split('\\n');", 'return [];', 'in Explore'],
+  ['caught posts flash up', 'content.js', 'requestAnimationFrame(go);', '', 'never seen'],
+  ['following ignored', 'content.js', 'if (settings.followed && post.followed) return null;', '', 'in the feed'],
+  ['following cannot be switched off', 'content.js', 'settings.followed && post.followed', 'post.followed', 'accounts you follow'],
+  ['Reels switch ignored', 'content.js', 'settings.reels && post.reel', 'false', 'Reels switch'],
+  ['Reels player emptied', 'content.js', 'post.reel && !inReels()', 'post.reel', 'Reels player'],
+  ['Reels player not filtered', 'content.js', 'if (inReels()) {', 'if (false) {', 'Reels player'],
+  ['profiles filtered', 'content.js', "filtering = location.pathname === '/' ||", 'filtering = true ||', 'profiles'],
+  ['opened post hidden', 'content.js', `post && !el.closest('[role="dialog"]')`, 'post', 'opening a post'],
+  ['double click blocks twice', 'content.js', 'quietUntil = Date.now() + 1200;', '', 'double clicks'],
+  ['own block loses to following', 'content.js', "if (mine === 'block') return { kind: 'mine' };", "if (mine === 'block' && !post.followed) return { kind: 'mine' };", 'your block'],
+  ['words ignored', 'content.js', "if (word) return { kind: 'words', word };", '', 'words in'],
+  ['dimmed without a reason', 'hide.css', 'content: attr(data-di-why);', "content: '';", 'dimming'],
+  ['posts counted twice', 'worker.js', 'if (seen.ids[id] ||', 'if (', 'counts'],
+];
+
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
-const chosen = FAULTS.filter((_, i) => i % parts === part - 1);
+const instagram = process.argv[3] === 'instagram';
+const chosen = (instagram ? INSTAGRAM_FAULTS : FAULTS).filter((_, i) => i % parts === part - 1);
 if (!chosen.length) throw new Error('Nothing to run; use a part such as 2/4');
 let missed = 0;
 for (const [name, file, from, to, test] of chosen) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deslop-fault-'));
-  fs.cpSync(EXT, dir, { recursive: true });
+  fs.cpSync(instagram ? INSTAGRAM : EXT, dir, { recursive: true });
   const target = path.join(dir, file);
   const source = fs.readFileSync(target, 'utf8');
   if (source.split(from).length !== 2) throw new Error(`"${name}" no longer matches ${file}; update faults.mjs`);
   fs.writeFileSync(target, source.replace(from, () => to));
-  const failures = await run({ ext: dir, only: test, quiet: true });
+  const failures = await (instagram ? runInstagram : run)({ ext: dir, only: test, quiet: true });
   console.log(failures.length ? 'caught' : 'MISSED', name);
   if (!failures.length) missed++;
   fs.rmSync(dir, { recursive: true, force: true });

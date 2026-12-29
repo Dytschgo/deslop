@@ -6,6 +6,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node test/run.mjs",
-    "test:faults": "node test/faults.mjs"
+    "test:faults": "node test/faults.mjs",
+    "test:instagram": "node test/instagram.mjs",
+    "test:instagram:faults": "node test/faults.mjs 1/1 instagram"
   }
 }
