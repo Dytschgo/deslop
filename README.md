@@ -1,6 +1,7 @@
 <p align="center"><img src="deslop/icons/128.png" width="88" alt=""></p>
 <h1 align="center">Deslop for YouTube</h1>
 <p align="center">Hides Shorts and AI slop.<br>A free extension for Chrome, Edge and Brave.</p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/deslop-for-youtube-hide-s/dmkbjlpihoojdlockbhahlbofiggnmee"><b>Get it from the Chrome Web Store</b></a></p>
 <p align="center"><a href="https://github.com/Dytschgo/deslop/actions/workflows/test.yml"><img src="https://github.com/Dytschgo/deslop/actions/workflows/test.yml/badge.svg" alt="Test status"></a></p>
 
 **Without Deslop.** The red tags show what Deslop would hide, and why:
@@ -28,7 +29,14 @@ Channels you subscribe to stay visible, even when they are labelled or listed. Y
 
 ## Install
 
-Deslop is not in the browser stores, so you load it yourself:
+1. Open [Deslop in the Chrome Web Store](https://chromewebstore.google.com/detail/deslop-for-youtube-hide-s/dmkbjlpihoojdlockbhahlbofiggnmee). This works in Chrome, Edge and Brave.
+2. Press the button to add it. Edge may first ask you to allow extensions from other stores.
+3. Refresh YouTube.
+
+It updates itself.
+
+<details>
+<summary>Install from the source code instead</summary>
 
 1. [Download the ZIP](https://github.com/Dytschgo/deslop/archive/refs/heads/main.zip) and unzip it somewhere permanent. The browser runs Deslop from that folder.
 2. Open `chrome://extensions`, `edge://extensions` or `brave://extensions` and turn on **Developer mode**.
@@ -36,6 +44,8 @@ Deslop is not in the browser stores, so you load it yourself:
 4. Refresh YouTube.
 
 To update, replace the folder's contents with a new download, press the reload icon on Deslop's card and refresh YouTube.
+
+</details>
 
 ## Use it
 
