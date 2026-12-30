@@ -20,6 +20,9 @@
   "start": {
     "message": "Abre Instagram para empezar"
   },
+  "aiDim": {
+    "message": "Atenuar publicaciones de IA"
+  },
   "ai": {
     "message": "Ocultar publicaciones de IA"
   },
@@ -42,7 +45,7 @@
     "message": "Las publicaciones de IA no se atenúan mientras «Ocultar publicaciones de IA» esté desactivado."
   },
   "dimNote": {
-    "message": "Muestra el motivo. Los Reels y tus bloqueos siguen ocultos."
+    "message": "Las publicaciones detectadas siguen visibles pero atenuadas, con el motivo. Desactívalo para ocultarlas."
   },
   "wordsNote": {
     "message": "Oculta publicaciones con estas palabras en el texto, salvo de cuentas que permitiste."

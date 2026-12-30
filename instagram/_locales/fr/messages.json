@@ -20,6 +20,9 @@
   "start": {
     "message": "Ouvrez Instagram pour commencer"
   },
+  "aiDim": {
+    "message": "Estomper les posts IA"
+  },
   "ai": {
     "message": "Masquer les posts IA"
   },
@@ -42,7 +45,7 @@
     "message": "Les posts IA ne sont pas estompés tant que « Masquer les posts IA » est désactivé."
   },
   "dimNote": {
-    "message": "Affiche la raison. Les Reels et vos blocages restent masqués."
+    "message": "Les posts repérés restent visibles mais estompés, avec la raison. Désactivez pour les masquer."
   },
   "wordsNote": {
     "message": "Masque les posts dont la légende contient ces mots, sauf ceux des comptes autorisés."

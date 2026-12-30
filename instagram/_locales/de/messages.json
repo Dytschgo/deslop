@@ -20,6 +20,9 @@
   "start": {
     "message": "Öffne Instagram, um zu starten"
   },
+  "aiDim": {
+    "message": "KI-Beiträge abdunkeln"
+  },
   "ai": {
     "message": "KI-Beiträge ausblenden"
   },
@@ -42,7 +45,7 @@
     "message": "KI-Beiträge werden nicht abgedunkelt, solange „KI-Beiträge ausblenden“ aus ist."
   },
   "dimNote": {
-    "message": "Zeigt den Grund. Reels und deine Blockierungen bleiben weg."
+    "message": "Erkannte Beiträge bleiben blass sichtbar, mit Grund. Zum Ausblenden ausschalten."
   },
   "wordsNote": {
     "message": "Blendet Beiträge mit diesen Wörtern im Text aus, außer von Konten, die du erlaubt hast."

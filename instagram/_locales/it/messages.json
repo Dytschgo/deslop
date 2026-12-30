@@ -20,6 +20,9 @@
   "start": {
     "message": "Apri Instagram per iniziare"
   },
+  "aiDim": {
+    "message": "Attenua i post IA"
+  },
   "ai": {
     "message": "Nascondi i post IA"
   },
@@ -42,7 +45,7 @@
     "message": "I post IA non vengono attenuati finché «Nascondi i post IA» è disattivato."
   },
   "dimNote": {
-    "message": "Mostra il motivo. I Reels e i tuoi blocchi restano nascosti."
+    "message": "I post rilevati restano visibili ma attenuati, con il motivo. Disattiva per nasconderli."
   },
   "wordsNote": {
     "message": "Nasconde i post con queste parole nella didascalia, tranne quelli degli account consentiti."

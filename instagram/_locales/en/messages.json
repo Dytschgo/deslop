@@ -20,6 +20,9 @@
   "start": {
     "message": "Open Instagram to start"
   },
+  "aiDim": {
+    "message": "Dim AI posts"
+  },
   "ai": {
     "message": "Hide AI posts"
   },
@@ -42,7 +45,7 @@
     "message": "AI posts are not dimmed while “Hide AI posts” is off."
   },
   "dimNote": {
-    "message": "Shows the reason. Reels and your own blocks stay hidden."
+    "message": "Keeps caught posts visible but faded, with the reason. Switch it off to hide them."
   },
   "wordsNote": {
     "message": "Hides posts with these words in the caption, except from accounts you allowed."

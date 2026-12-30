@@ -68,6 +68,10 @@ const INSTAGRAM_FAULTS = [
   ['dimmed without a reason', 'hide.css', 'content: attr(data-di-why);', "content: '';", 'dimming'],
   ['posts counted twice', 'worker.js', 'if (seen.ids[id] ||', 'if (', 'counts'],
   ['dimmed Reels clear under the pointer', 'hide.css', 'html:not([data-di-player]) &:is', '&:is', 'fading in'],
+  ['reason not on the picture', 'content.js', '  placeReasons();', '', 'fading in'],
+  ['cropped pictures ignored', 'content.js', 'top: Math.max(picture.top, outer.top)', 'top: picture.top', 'profiles'],
+  ['Block slop covers the reason', 'content.js', '? 32 : 0', '? 0 : 0', 'fading in'],
+  ['the menu says hide while it dims', 'popup.js', "dim && ai ? 'aiDim' : 'ai'", "'ai'", 'the menu says'],
   ['no word that AI posts are off', 'popup.js', "? 'dimNeedsAi' :", "? 'dimNote' :", 'the menu says'],
 ];
 

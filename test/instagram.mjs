@@ -34,7 +34,7 @@ const idOf = Object.fromEntries(Object.entries(P).map(([k, p]) => [p.code, k]));
 
 const img = '<img alt="" style="width:300px;height:200px;display:block" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22%3E%3Crect width=%22300%22 height=%22200%22 fill=%22teal%22/%3E%3C/svg%3E">';
 const article = (p, caption = '') => `<article id="${idOf[p.code]}"><div><a href="/${p.user.username}/">${p.user.username}</a>${img}<span>${caption}</span><a href="/p/${p.code}/">2 h</a></div></article>`;
-const tile = (p, at = '') => `<div id="${idOf[p.code]}"><div><a href="${at}/${p.product_type === 'clips' && at ? 'reel' : 'p'}/${p.code}/">${img}</a></div></div>`;
+const tile = (p, at = '') => `<div id="${idOf[p.code]}"><div style="overflow:hidden;height:150px"><a href="${at}/${p.product_type === 'clips' && at ? 'reel' : 'p'}/${p.code}/">${img}</a></div></div>`;
 const inline = (posts) => `<script type="application/json">${JSON.stringify({ require: [[{ __bbox: { result: { data: { feed: { edges: posts.map((media) => ({ node: { media } })) } } } } }]] })}</script>`;
 const shell = (main, posts = []) => `<!doctype html><meta charset="utf-8"><title>t</title><style>body{margin:0 0 0 200px}article,main{width:900px}</style>
 ${inline(posts)}<div><span><a id="nav" href="/reels/">Reels</a></span></div><main role="main">${main}</main>`;
@@ -59,7 +59,7 @@ function answer(host, url) {
     '/explore/again/': () => shell(later('/api/v1/again', `<div>${all.map((p) => tile(p)).join('')}</div>`), all),
     '/maker_2/': () => shell(`<div>${all.map((p) => tile(p, '/' + p.user.username)).join('')}</div>`, all),
     '/reels/': () => shell(`<div id="box" style="height:600px;overflow-y:auto;scroll-snap-type:y mandatory">${[P.plain, P.aiReel, P.reel].map((p) =>
-      `<div id="${idOf[p.code]}" style="height:600px;scroll-snap-align:start"><div><div data-ig-clips-video-overlay="${p.pk}">${img}</div></div></div>`).join('')}</div>`, all),
+      `<div id="${idOf[p.code]}" style="height:600px;scroll-snap-align:start"><div><div data-ig-clips-video-overlay="${p.pk}" style="margin-left:250px;width:300px">${img}</div></div></div>`).join('')}</div>`, all),
   };
   return [200, 'text/html', (pages[url.pathname] || pages['/'])()];
 }
@@ -91,6 +91,13 @@ async function click(t, { x, y }, clicks = 1) {
     if (clicks > 1) await sleep(200);
   }
 }
+// Where the reason and the Block slop button sit, measured from the visible corner of the picture.
+const corner = (t, id) => t.page.run((i) => {
+  const el = document.getElementById(i).closest('[data-di-why]') || document.querySelector('#' + i + ' [data-di-why]');
+  const a = el.getBoundingClientRect(); const p = el.querySelector('img').getBoundingClientRect(); const s = getComputedStyle(el, '::after');
+  const x = Math.max(a.left, p.left); const y = Math.max(a.top, p.top); const b = document.querySelector('.di-mark')?.getBoundingClientRect();
+  return { why: [a.left + parseFloat(s.left) - x, a.top + parseFloat(s.top) - y].map(Math.round).join(), button: b && [b.left - x, b.top - y].map(Math.round).join() };
+}, id);
 const shortcut = (t) => t.page.cmd('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'B', code: 'KeyB', windowsVirtualKeyCode: 66, modifiers: 9 });
 
 const NOT_AI = ['plain', 'followedAi', 'reel', 'word', 'second', 'notAi', 'followedReel', 'followedWord'];
@@ -159,6 +166,12 @@ const tests = {
     const ai = await look('ai');
     ok('AI posts are faded with the reason, without the dim switch', ai.faded && ai.why === '"Made with AI"');
     ok('Reels and followed accounts are not', !(await look('reel')).faded && !(await look('followedAi')).faded && !(await look('plain')).faded);
+    // A picture taller than its box, as on the real site.
+    await t.page.run(() => { const i = document.querySelector('#ai img'); i.style.marginTop = '-60px'; i.style.height = '300px'; dispatchEvent(new Event('resize')); });
+    await sleep(300);
+    await button(t, 'ai');
+    const at = await corner(t, 'ai');
+    ok('the reason and Block slop stay inside a cropped picture', at.why === '8,8' && at.button === '8,40');
     await sleep(1300);
     ok('nothing counts as hidden', !(await t.get('stats'))?.total?.ai);
     const b = await button(t, 'ai');
@@ -225,7 +238,9 @@ const tests = {
     await settled(t);
     const look = () => t.page.run(() => { const el = document.getElementById('ai'); return { why: getComputedStyle(el, '::after').content, faded: Number(getComputedStyle(el.firstElementChild).opacity) }; });
     ok('shown faded with the reason', await until(async () => { const l = await look(); return l.why === '"Made with AI"' && l.faded < 0.3; }));
+    ok('the reason is on the picture', (await corner(t, 'ai')).why === '8,8');
     await button(t, 'ai');
+    ok('Block slop is below it', (await corner(t, 'ai')).button === '8,40');
     ok('clear while you point at it', await until(async () => (await look()).faded === 1));
   },
   async 'fading in the Reels player'(t, ok) {
@@ -234,6 +249,8 @@ const tests = {
     await settled(t);
     ok('Block slop still shows', (await button(t, 'aiReel'))?.text === 'Block slop');
     await sleep(400);
+    const at = await corner(t, 'aiReel');
+    ok('both are on the video', at.why === '8,8' && at.button === '8,40');
     const look = (id) => t.page.run((i) => { const el = document.getElementById(i); return { over: el.matches(':hover'), why: getComputedStyle(el, '::after').content, faded: Number(getComputedStyle(el.firstElementChild).opacity) }; }, id);
     const l = await look('aiReel');
     ok('an AI Reel stays faded under the pointer', l.over && l.why === '"Made with AI"' && l.faded < 0.3);
@@ -244,6 +261,13 @@ const tests = {
     ok('nothing to say at first', !/is off/.test(await flip('dim')));
     ok('says so once AI is off', /is off/.test(await flip('ai')));
     ok('and stops when it is on again', !/is off/.test(await flip('ai')));
+    const name = () => t.popup.run(() => document.getElementById('ai-name').textContent);
+    ok('the AI switch says it dims', await name() === 'Dim AI posts');
+    await flip('dim');
+    ok('and that it hides once dimming is off', await name() === 'Hide AI posts');
+    await t.open('/');
+    await settled(t);
+    ok('which it then does', !(await shown(t)).includes('ai'));
   },
   async 'counts and the menu'(t, ok) {
     await t.open('/');

@@ -97,6 +97,23 @@ function applySettings() {
 
 const shown = new WeakMap(); // element -> its post, for the Block slop button
 
+// The part of a post's picture you can see. A profile crops pictures that are taller than their
+// box, and in the Reels player the post is as wide as the window.
+function pictureBox(el) {
+  const outer = el.getBoundingClientRect();
+  const picture = [...el.querySelectorAll('video, img')].map((m) => m.getBoundingClientRect()).find((r) => r.width > 150) || outer;
+  return { outer, left: Math.max(picture.left, outer.left), top: Math.max(picture.top, outer.top) };
+}
+// Puts the reason on the picture. Measures everything first, so the page is laid out only once.
+function placeReasons() {
+  const places = [...document.querySelectorAll('[data-di-why]')].map((el) => [el, pictureBox(el)]);
+  for (const [el, { outer, left, top }] of places) {
+    if (!outer.width) continue; // hidden
+    el.style.setProperty('--di-x', `${Math.round(left - outer.left)}px`);
+    el.style.setProperty('--di-y', `${Math.round(top - outer.top)}px`);
+  }
+}
+
 function scan() {
   applySettings();
   if (!ready) return;
@@ -117,6 +134,7 @@ function scan() {
       ? say({ mine: 'whyMine', words: 'whyWord', ai: 'whyAi' }[reason.kind], reason.word) : undefined);
     if (reason && !opened) countHidden(post, reason);
   }
+  placeReasons();
   if (hovered && !hovered.isConnected) hideHoverButton();
 }
 
@@ -226,13 +244,13 @@ document.addEventListener('mouseover', (e) => {
     return;
   }
   if (el === hovered) return;
-  // On the picture, not on the account's name above it.
-  const picture = [...el.querySelectorAll('video, img')].find((m) => m.getBoundingClientRect().width > 150) || el;
-  const box = picture.getBoundingClientRect();
+  // On the picture, not on the account's name above it, and below the reason if there is one.
+  const box = pictureBox(el);
+  const reason = getComputedStyle(el, '::after').content.startsWith('"') ? 32 : 0;
   hovered = el;
   hoverButton.textContent = say(isBlocked(shown.get(el)) ? 'unblock' : 'blockSlop');
   hoverButton.style.left = `${Math.max(box.left, 0) + 8}px`;
-  hoverButton.style.top = `${Math.max(box.top, 0) + 8}px`;
+  hoverButton.style.top = `${Math.max(box.top + reason, 0) + 8}px`;
   document.body.append(hoverButton);
 }, true);
 document.addEventListener('scroll', hideHoverButton, { capture: true, passive: true });
@@ -265,4 +283,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.accounts) accounts = changes.accounts.newValue || {};
   scan();
 });
+// Pictures get their size late, and the window can change.
+for (const type of ['load', 'loadedmetadata']) document.addEventListener(type, (e) => { if (e.target.closest?.('[data-di-why]')) scheduleScan(); }, true);
+addEventListener('resize', scheduleScan);
 new MutationObserver(scheduleScan).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', REEL] });
