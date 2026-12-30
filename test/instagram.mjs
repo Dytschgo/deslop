@@ -120,9 +120,13 @@ const tests = {
     }
   },
   async 'a caught post is never seen'(t, ok) {
-    // Notes on every drawn frame whether the AI post had a box.
+    // Notes on every drawn frame whether the AI post had a box. A ResizeObserver runs after all
+    // other work for a frame and right before it is drawn, so this sees exactly what people see.
     await t.page.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `window.seen = 0; window.frames_ = 0; (function look() { requestAnimationFrame(() => {
-      setTimeout(() => { const el = document.getElementById('ai'); frames_++; if (el?.getClientRects().length && document.documentElement.hasAttribute('data-di-on')) seen++; look(); }); }); })()` });
+      if (!document.documentElement) return look();
+      const drawn = new ResizeObserver(() => { drawn.disconnect(); const el = document.getElementById('ai'); frames_++;
+        if (el?.getClientRects().length && document.documentElement.hasAttribute('data-di-on')) seen++; look(); });
+      drawn.observe(document.documentElement); }); })()` });
     // Several times, because a late scan is now and then early enough by luck.
     for (let i = 0; i < 4; i++) {
       await t.open('/explore/');
@@ -324,6 +328,21 @@ const tests = {
     ok('nothing is left empty in the menu', await t.popup.run(() => [...document.querySelectorAll('[data-say]')].every((el) => el.textContent)));
     const shared = (f) => fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8').replaceAll('\r', '');
     ok('the two menus share one style', shared('deslop/popup.css') === shared('instagram/popup.css'));
+  },
+  // Keep this one last: it replaces the extension, so the menu the other tests use is gone.
+  async 'an open tab survives an update'(t, ok) {
+    await set(t, { dim: true });
+    await t.open('/');
+    await settled(t);
+    await t.popup.run(() => { setTimeout(() => chrome.runtime.reload(), 50); });
+    await sleep(2000);
+    await t.page.run((html) => { document.querySelector('main').innerHTML = html; }, article(P.ai) + article(P.aiAccount) + article(P.plain));
+    await sleep(500);
+    const look = (id) => t.page.run((i) => getComputedStyle(document.getElementById(i), '::after').content, id);
+    ok('new posts still get their reason', await look('ai') === '"Made with AI"' && await look('aiAccount') === '"Made with AI"');
+    ok('and others stay clear', await look('plain') === 'none');
+    await click(t, await button(t, 'plain'));
+    ok('Block slop says to refresh', await until(async () => /Refresh the page/.test(await toast(t))));
   },
 };
 

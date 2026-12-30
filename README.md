@@ -179,8 +179,8 @@ The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Tes
 ```sh
 node test/run.mjs         # 165 checks against a fake YouTube
 node test/faults.mjs      # breaks Deslop in 34 ways to check that the tests notice
-node test/instagram.mjs   # the same for the Instagram extension, 78 checks
-node test/faults.mjs 1/1 instagram  # and 28 ways to break it
+node test/instagram.mjs   # the same for the Instagram extension, 81 checks
+node test/faults.mjs 1/1 instagram  # and 29 ways to break it
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 

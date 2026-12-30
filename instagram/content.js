@@ -7,6 +7,12 @@ let wordIn = () => undefined; // caption -> the first of your words it contains
 let ready = false;
 const root = document.documentElement;
 
+// After an update this copy keeps running in open tabs, but can no longer ask for texts or save.
+// So fetch the texts it needs now.
+const TEXT = Object.fromEntries(['whyMine', 'whyAi', 'blockSlop', 'unblock', 'saveFailed'].map((key) => [key, say(key)]));
+const [WORD_BEFORE, WORD_AFTER] = say('whyWord', '\n').split('\n');
+const whyText = ({ kind, word }) => ({ mine: TEXT.whyMine, ai: TEXT.whyAi, words: WORD_BEFORE + word + WORD_AFTER })[kind];
+
 // ---------- What page.js knows ----------
 
 const byCode = new Map();
@@ -130,8 +136,7 @@ function scan() {
     set(el, 'data-di-hide', opened ? undefined : reason?.kind);
     // On a profile the pictures fade. A post you opened only says why it would be caught.
     set(el, 'data-di-mark', opened && reason ? (el.matches('article') ? 'tell' : 'fade') : undefined);
-    set(el, 'data-di-why', reason && reason.kind !== 'reels'
-      ? say({ mine: 'whyMine', words: 'whyWord', ai: 'whyAi' }[reason.kind], reason.word) : undefined);
+    set(el, 'data-di-why', reason ? whyText(reason) : undefined);
     if (reason && !opened) countHidden(post, reason);
   }
   placeReasons();
@@ -156,7 +161,7 @@ let tallyTimer;
 function sendTally() {
   clearTimeout(tallyTimer);
   tallyTimer = undefined;
-  if (tally.length) chrome.runtime.sendMessage({ type: 'count', items: tally }).catch(() => {});
+  if (tally.length) chrome.runtime?.sendMessage?.({ type: 'count', items: tally }).catch(() => {});
   tally = [];
 }
 function countHidden({ id, account, user }, { kind, word }) {
@@ -193,8 +198,9 @@ function showToast(text, label, action) {
 }
 
 async function saveAccount(post, state) {
-  const ok = await chrome.runtime.sendMessage({ type: 'setAccount', account: { id: post.account, user: post.user }, state }).catch(() => false);
-  if (!ok) showToast(say('saveFailed'));
+  let ok = false;
+  try { ok = await chrome.runtime.sendMessage({ type: 'setAccount', account: { id: post.account, user: post.user }, state }); } catch {}
+  if (!ok) showToast(TEXT.saveFailed);
   return ok;
 }
 
@@ -248,7 +254,7 @@ document.addEventListener('mouseover', (e) => {
   const box = pictureBox(el);
   const reason = getComputedStyle(el, '::after').content.startsWith('"') ? 32 : 0;
   hovered = el;
-  hoverButton.textContent = say(isBlocked(shown.get(el)) ? 'unblock' : 'blockSlop');
+  hoverButton.textContent = TEXT[isBlocked(shown.get(el)) ? 'unblock' : 'blockSlop'];
   hoverButton.style.left = `${Math.max(box.left, 0) + 8}px`;
   hoverButton.style.top = `${Math.max(box.top + reason, 0) + 8}px`;
   document.body.append(hoverButton);
