@@ -122,6 +122,15 @@
   "skipNote": {
     "message": "Reproduce en su lugar una sugerencia sin IA"
   },
+  "ask": {
+    "message": "Consultar los vídeos a YouTube"
+  },
+  "askNote": {
+    "message": "Encuentra etiquetas de IA y fechas, sin tu cuenta. Desactivado: solo se ocultan Shorts, palabras y canales conocidos."
+  },
+  "needsAsk": {
+    "message": "Necesita «Consultar los vídeos a YouTube» en «Más opciones»"
+  },
   "hidden": {
     "message": "Ocultados hace poco"
   },

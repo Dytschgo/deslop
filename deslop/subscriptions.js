@@ -22,6 +22,12 @@ function collect(node, key, out = []) {
   return out;
 }
 
+// The list as last read, for skipping work without asking YouTube. content.js keeps it current.
+let knownSubs = new Set();
+function rememberSubscriptions(subs) {
+  knownSubs = new Set(subs && Date.now() - subs.at < SUBS_REFRESH ? subs.ids : []);
+}
+
 let subsPromise;
 function getSubscriptions() {
   return (subsPromise ??= (async () => {

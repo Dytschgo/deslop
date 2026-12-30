@@ -1,8 +1,8 @@
 // Shared by the content script, the menu and the backup and recap pages.
-// age: hide videos older than this many days, 0 = off.
+// age: hide videos older than this many days, 0 = off. ask: may look videos up on YouTube.
 const DEFAULTS = {
   shorts: true, ai: true, light: true, community: true, subscribed: true,
-  dim: false, warn: true, skip: false, age: 0,
+  dim: false, warn: true, skip: false, age: 0, ask: true,
 };
 const AGES = [0, 7, 30, 180, 365, 730, 1825];
 const MAX_WORDS = 200;

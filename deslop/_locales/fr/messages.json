@@ -122,6 +122,15 @@
   "skipNote": {
     "message": "Lit à la place une suggestion sans IA"
   },
+  "ask": {
+    "message": "Interroger YouTube sur les vidéos"
+  },
+  "askNote": {
+    "message": "Trouve les mentions d’IA et les dates, sans votre compte. Désactivé : seuls les Shorts, les mots et les chaînes connues sont masqués."
+  },
+  "needsAsk": {
+    "message": "Nécessite « Interroger YouTube sur les vidéos » dans « Plus d’options »"
+  },
   "hidden": {
     "message": "Masquées récemment"
   },

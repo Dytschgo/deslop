@@ -122,6 +122,15 @@
   "skipNote": {
     "message": "Spielt stattdessen einen Vorschlag ohne KI ab"
   },
+  "ask": {
+    "message": "YouTube nach Videos fragen"
+  },
+  "askNote": {
+    "message": "Findet KI-Hinweise und Daten, ohne dein Konto. Aus: Nur Shorts, Wörter und bekannte Kanäle werden ausgeblendet."
+  },
+  "needsAsk": {
+    "message": "Braucht „YouTube nach Videos fragen“ unter „Weitere Optionen“"
+  },
   "hidden": {
     "message": "Kürzlich ausgeblendet"
   },

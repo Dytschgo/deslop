@@ -15,6 +15,7 @@ DECIDI TU
 • Preferisci vedere cosa è stato trovato? Attenua i video invece di nasconderli
 • Un avviso compare quando un link apre un video IA, e la riproduzione automatica può saltare l’IA
 • Salva i tuoi blocchi e le tue parole in un file
+• Scegli se Deslop può chiedere a YouTube dei video
 • Blocca un canale da qualsiasi video con un clic o Alt+Maiusc+B, e annulla se cambi idea
 
 AIUTA GLI ALTRI

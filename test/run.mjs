@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { start, fakeWorld, EXT, until, sleep, search, card, lockup, short, watch } from './harness.mjs';
+import { start, fakeWorld, EXT, until, sleep, search, card, lockup, short, watch, nextResponse } from './harness.mjs';
 
 const ch = (n) => ({ id: 'UC' + n.padEnd(22, '0'), name: 'Channel ' + n, handle: '@' + n });
 const vid = (n) => n.padEnd(11, '_');
@@ -193,6 +193,124 @@ export const tests = {
     ok('search card hidden at once', await t.hidden(a, 1500));
     ok('sidebar card hidden at once', await t.hidden(b, 1500));
     ok('only the unknown one was looked up', t.world.lookups.every((l) => l.id === V.good));
+  },
+  async 'asks only when the answer matters'(t, ok) {
+    const from = (k, channel) => card(V[k], { data: true, channel });
+    const page = () => search([from('good', good), from('slop', slop), from('listed', listed), from('light', light)]);
+    const asked = () => [...new Set(t.world.lookups.map((l) => l.id))].sort().join();
+    const checked = () => until(() => t.page.run(() => document.querySelectorAll('[data-yd-checked]').length === 4));
+    await t.reset(world({ page, subscriptions: [light.id] }));
+    await set(t, { ai: false });
+    await t.open('/');
+    await checked();
+    ok('nothing when the AI filter is off', !asked() && await t.hidden(V.listed));
+    await set(t, { age: 365 });
+    await until(() => t.world.lookups.length >= 3);
+    ok('the time filter needs the date', asked() === [V.good, V.slop, V.light].sort().join());
+    await set(t, { ai: true, age: 0 });
+    ok('the AI filter works when switched back on', await t.hidden(V.slop));
+    await t.popup.run((ids) => chrome.storage.local.remove(ids.map((id) => 'v:' + id)), Object.values(V));
+    ok('subscriptions are known by now', await until(async () => (await t.get('subs'))?.ids.length === 1));
+    t.world.lookups.length = 0;
+    await t.open('/results');
+    await checked(); await t.hidden(V.slop);
+    ok('not for a channel you subscribe to', asked() === [V.good, V.slop].sort().join() && await t.visible(V.light));
+    await t.reset(world({ page: () => search([card(V.listed)]) }));
+    await set(t, { ai: false });
+    await t.open('/results');
+    ok('asks when the page does not name the channel', await t.hidden(V.listed) && asked() === V.listed);
+  },
+  async 'looks further ahead only once you scroll'(t, ok) {
+    const ids = Array.from({ length: 40 }, (_, i) => vid('far' + i));
+    await t.reset(world({ videos: Object.fromEntries(ids.map((id) => [id, { level: 0, channel: good }])),
+      page: () => search(ids.map((id) => card(id, { data: true, channel: good }))) }));
+    await t.open('/results');
+    // Cards that start within this many pixels below the window
+    const within = (px) => t.page.run((p) => [...document.querySelectorAll('ytd-video-renderer')].filter((c) => c.getBoundingClientRect().top <= innerHeight + p).length, px);
+    const near = await within(await t.page.run(() => innerHeight));
+    await until(() => t.world.lookups.length >= near);
+    await sleep(500);
+    ok('one screen ahead at first', t.world.lookups.length === near && near < 40);
+    await t.page.run(() => scrollBy(0, 1));
+    const far = await within(1500);
+    ok('further after scrolling', far > near && await until(() => t.world.lookups.length === far));
+  },
+  async 'a channel that arrives late counts'(t, ok) {
+    await t.reset(world({ page: () => search([card(V.listed)]) }));
+    await set(t, { ask: false });
+    await t.open('/results');
+    await sleep(700);
+    ok('unknown at first', await t.visible(V.listed));
+    await t.page.run((id, c) => {
+      const el = document.getElementById(id);
+      el.data = { videoId: id, ownerText: { runs: [{ text: c.name, navigationEndpoint: { browseEndpoint: { browseId: c.id } } }] } };
+      el.append(document.createElement('i'));
+    }, V.listed, listed);
+    ok('hidden once it is there', await t.hidden(V.listed));
+  },
+  async 'asking can be switched off'(t, ok) {
+    const from = (k, channel, title) => card(V[k], { data: true, channel, title });
+    const cards = () => search([from('good', good), from('slop', slop), from('listed', listed), from('light', light, 'Tin roof rain'), short(vid('short'))]);
+    await t.reset(world({ page: (url) => (url.pathname === '/watch' ? watch(0, nextResponse(t.world, url.searchParams.get('v'))) : cards()) }));
+    const note = (k) => t.popup.run((id) => document.getElementById(id + '-note').textContent, k);
+    ok('on at first', await until(() => t.popup.run(() => document.getElementById('ask').checked)) && /Labelled/.test(await note('ai')));
+    await t.popup.run(() => { const s = document.getElementById('ask'); s.checked = false; s.dispatchEvent(new Event('change')); });
+    ok('the menu says what needs it', /^Needs/.test(await note('ai')) && /^Needs/.test(await note('age')));
+    await t.popup.run(() => chrome.storage.local.set({ words: ['tin roof'] }));
+    await set(t, { age: 365 });
+    await t.open('/');
+    ok('list, words and Shorts still work', await t.hidden(V.listed) && await t.hidden(V.light) && await t.hidden(vid('short')));
+    ok('labels are unknown', await t.visible(V.slop));
+    await markWithMouse(t, V.good);
+    ok('blocking still works', await t.hidden(V.good));
+    await t.open('/watch?v=' + V.slop);
+    ok('the open video is still known', await until(() => t.page.run(() => /YouTube says AI/.test(document.querySelector('.yd-note')?.textContent) && !!document.querySelector('.yd-watch'))));
+    await sleep(1200);
+    ok('YouTube was never asked', t.world.lookups.length === 0);
+    await set(t, { ask: true });
+    await t.open('/results');
+    ok('switching it back on works', await t.hidden(V.slop));
+    await set(t, { ask: false });
+    ok('and off again too', await until(() => t.visible(V.slop)));
+  },
+  async 'the video page tells what it is'(t, ok) {
+    await t.reset(world({ page: (url) => watch(0, nextResponse(t.world, url.searchParams.get('v'))) }));
+    const button = () => until(() => t.page.run(() => document.querySelector('.yd-watch')?.textContent));
+    const note = () => until(() => t.page.run(() => document.querySelector('.yd-note')?.textContent));
+    await t.open('/watch?v=' + V.slop);
+    ok('badge read from the page', /YouTube says AI/.test(await note()));
+    await t.open('/watch?v=' + V.listed);
+    ok('channel read from the page', await button() === 'Unblock' && /community list/.test(await note()));
+    await sleep(1200);
+    ok('neither was looked up', t.world.lookups.length === 0);
+    t.world.lookupDelay = 1500;
+    await t.open('/watch?v=' + V.light);
+    ok('the button does not wait for the label', await button() === 'Block slop' && !(await t.page.run(() => document.querySelector('.yd-note'))));
+    ok('a label in the description needs a lookup', /YouTube says AI/.test(await note()) && t.world.lookups.length === 1);
+    t.world.lookupDelay = 0;
+    await set(t, { warn: false });
+    await t.open('/watch?v=' + V.good);
+    ok('but not without the note', await button() === 'Block slop' && t.world.lookups.length === 1);
+    await t.page.run(() => document.querySelector('.yd-watch').click());
+    ok('its button blocks the right channel', await until(async () => (await t.get('channels'))?.[good.id]?.state === 'block'));
+    await set(t, { warn: true });
+    t.world.down = true;
+    await t.open('/watch?v=' + vid('unseen'));
+    t.world.videos = { ...videos, [vid('unseen')]: { level: 0, channel: light } };
+    await t.open('/watch?v=' + vid('unseen'));
+    ok('the button is there even if YouTube does not answer', await button() === 'Block slop');
+  },
+  async 'answers are remembered, longer for older videos'(t, ok) {
+    const day = 864e5, on = (days) => Date.now() - days * day;
+    const saved = { young: [0, 20, 4], old: [0, 400, 20], older: [0, 400, 31], undated: [0, null, 4], fresh: [0, 20, 2], ai: [2, 20, 60] }; // level, video age, answer age
+    await t.reset(world({ videos: Object.fromEntries(Object.keys(saved).map((k) => [vid(k), { level: 0, channel: good }])),
+      page: () => search(Object.keys(saved).map((k) => card(vid(k), { data: true, channel: good }))) }));
+    await t.popup.run((v) => chrome.storage.local.set(v), Object.fromEntries(Object.entries(saved).map(([k, [level, age, at]]) =>
+      ['v:' + vid(k), { level, channel: good, date: age && on(age), at: on(at) }])));
+    await t.open('/results');
+    await until(() => t.world.lookups.length >= 3);
+    await sleep(400);
+    ok('asks again only when it is time', t.world.lookups.map((l) => l.id).sort().join() === ['older', 'undated', 'young'].map(vid).sort().join());
   },
   async 'new videos wait for the check but never stay blank'(t, ok) {
     await t.reset(world({ lookupDelay: 4000 }));

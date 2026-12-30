@@ -24,6 +24,7 @@ YOU STAY IN CONTROL
 • Prefer to see what was caught? Dim videos instead of hiding them
 • Get a note when a link opens an AI video, and skip AI in autoplay
 • Back up your blocks and words to a file
+• Choose whether Deslop may ask YouTube about videos
 • Block a channel from any video with one click or Alt+Shift+B, and undo it if you change your mind
 
 HELP OTHERS

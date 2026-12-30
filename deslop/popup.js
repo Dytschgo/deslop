@@ -8,7 +8,11 @@ translatePage();
 box('age').append(...AGES.map((days) => new Option(say('age' + days), days)));
 
 chrome.storage.sync.get(DEFAULTS).then((settings) => {
-  const syncSub = () => { box('light').disabled = !box('ai').checked; };
+  const syncSub = () => {
+    const ask = box('ask').checked;
+    box('light').disabled = !box('ai').checked || !ask;
+    for (const k of ['ai', 'age']) box(k + '-note').textContent = say(ask ? k + 'Note' : 'needsAsk');
+  };
   for (const k in DEFAULTS) {
     const el = box(k);
     const key = typeof DEFAULTS[k] === 'number' ? 'value' : 'checked';

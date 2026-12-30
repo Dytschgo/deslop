@@ -50,7 +50,7 @@ export function nextResponse(world, id) {
   const v = world.videos[id];
   if (!v) return {};
   const badge = v.level === 2
-    ? [{ metadataBadgeRenderer: { label: 'AI', accessibilityData: { label: 'AI: Content was made with AI' } } }] : undefined;
+    ? [{ metadataBadgeRenderer: { icon: { iconType: 'INFO' }, label: 'AI', accessibilityData: { label: 'AI: Content was made with AI' } } }] : undefined;
   return {
     contents: { twoColumnWatchNextResults: { results: { results: { contents: [
       { videoPrimaryInfoRenderer: { title: text(id), ...(badge && { badges: badge }), ...(v.date && { dateText: { simpleText: v.date } }) } },
@@ -61,6 +61,7 @@ export function nextResponse(world, id) {
           channelId: v.channel.id, subscribed: !!world.subscriptions?.includes(v.channel.id) } },
       } },
     ] } } } },
+    currentVideoEndpoint: { watchEndpoint: { videoId: id } },
     engagementPanels: v.level ? [{ engagementPanelSectionListRenderer: { content: { structuredDescriptionContentRenderer: {
       items: [{ howThisWasMadeSectionViewModel: { bodyHeader: { content: 'Made with AI' } } }] } } } }] : [],
   };
@@ -123,7 +124,10 @@ document.currentScript.parentElement.rawProps = { data: () => d }; }</script>
 }
 
 export const short = (id) => `<ytm-shorts-lockup-view-model id="${id}"><a href="/shorts/${id}">${id}</a></ytm-shorts-lockup-view-model>`;
-export const watch = (id) => `<!doctype html><meta charset="utf-8"><ytd-watch-metadata><div id="owner"><button>Subscribe</button></div></ytd-watch-metadata>`;
+// With `data`, the page itself knows the video, as on YouTube.
+export const watch = (id, data) => `<!doctype html><meta charset="utf-8"><ytd-watch-flexy></ytd-watch-flexy>
+${data ? `<script>document.querySelector('ytd-watch-flexy').data = ${JSON.stringify(data)}</script>` : ''}
+<ytd-watch-metadata><div id="owner"><button>Subscribe</button></div></ytd-watch-metadata>`;
 
 // ---------- Browser ----------
 
@@ -262,7 +266,8 @@ export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US' } =
     server.closeAllConnections();
     server.close();
     await sleep(100);
-    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+    // Windows can hold on to a closed browser's files for a moment. A leftover folder is not a failed test.
+    try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { console.warn('Left behind: ' + tmp, e.code); }
   };
   return ctx;
 }

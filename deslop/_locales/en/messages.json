@@ -122,6 +122,15 @@
   "skipNote": {
     "message": "Plays a suggestion that is not AI instead"
   },
+  "ask": {
+    "message": "Ask YouTube about videos"
+  },
+  "askNote": {
+    "message": "Finds AI labels and dates, without your account. Off: only Shorts, words and known channels are hidden."
+  },
+  "needsAsk": {
+    "message": "Needs “Ask YouTube about videos” in More options"
+  },
   "hidden": {
     "message": "Recently hidden"
   },
