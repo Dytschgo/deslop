@@ -229,6 +229,9 @@ const tests = {
     ok('caught, whatever the capitals', !now.includes('word'));
     ok('also from accounts you follow', !now.includes('followedWord'));
     ok('others stay', now.includes('plain'));
+    await set(t, { dim: true });
+    await sleep(300);
+    ok('gone even when AI posts are dimmed', !(await shown(t)).includes('word'));
     await send(t, { type: 'setWord', word: 'Billionaire', keep: false });
     ok('removing it brings them back', await until(async () => (await shown(t)).includes('word')));
   },
@@ -256,18 +259,21 @@ const tests = {
     ok('an AI Reel stays faded under the pointer', l.over && l.why === '"Made with AI"' && l.faded < 0.3);
     ok('other Reels are clear', (await look('reel')).faded === 1);
   },
-  async 'the menu says when AI posts are off'(t, ok) {
-    const flip = (id) => t.popup.run((i) => { document.getElementById(i).click(); return document.getElementById('dim-note').textContent; }, id);
-    ok('nothing to say at first', !/is off/.test(await flip('dim')));
-    ok('says so once AI is off', /is off/.test(await flip('ai')));
-    ok('and stops when it is on again', !/is off/.test(await flip('ai')));
-    const name = () => t.popup.run(() => document.getElementById('ai-name').textContent);
-    ok('the AI switch says it dims', await name() === 'Dim AI posts');
-    await flip('dim');
-    ok('and that it hides once dimming is off', await name() === 'Hide AI posts');
+  async 'show, dim or hide'(t, ok) {
+    const chosen = () => t.popup.run(() => [...document.querySelectorAll('.choice input')].filter((i) => i.checked).map((i) => i.id).join());
+    const pick = (id) => t.popup.run((i) => document.getElementById(i).click(), id);
+    const look = () => t.page.run(() => { const el = document.getElementById('ai'); return !el.getClientRects().length ? 'hidden' : Number(getComputedStyle(el.firstElementChild).opacity) < 0.3 ? 'dimmed' : 'shown'; });
     await t.open('/');
     await settled(t);
-    ok('which it then does', !(await shown(t)).includes('ai'));
+    ok('hides to begin with', await chosen() === 'ai-hide' && await look() === 'hidden');
+    await pick('ai-dim');
+    ok('dims', await until(async () => await look() === 'dimmed') && await chosen() === 'ai-dim');
+    await t.reloadExtension();
+    ok('the menu remembers it', await until(async () => await chosen() === 'ai-dim'));
+    await pick('ai-show');
+    ok('shows', await until(async () => await look() === 'shown'));
+    await pick('ai-hide');
+    ok('and hides again', await until(async () => await look() === 'hidden'));
   },
   async 'counts and the menu'(t, ok) {
     await t.open('/');

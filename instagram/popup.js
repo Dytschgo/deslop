@@ -4,19 +4,15 @@ const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => false);
 
 translatePage();
 
-// Dimming only changes how caught posts look, so say what happens to AI posts now.
-const noteDim = () => {
-  const dim = box('dim').checked;
-  const ai = box('ai').checked;
-  box('ai-name').textContent = say(dim && ai ? 'aiDim' : 'ai');
-  box('dim-note').textContent = say(dim && !ai ? 'dimNeedsAi' : 'dimNote');
-};
+// Both parts of the choice are saved together, so the page never sees one without the other.
+const AI = { show: { ai: false, dim: false }, dim: { ai: true, dim: true }, hide: { ai: true, dim: false } };
 chrome.storage.sync.get(DEFAULTS).then((settings) => {
-  for (const k in DEFAULTS) {
+  box('ai-' + (!settings.ai ? 'show' : settings.dim ? 'dim' : 'hide')).checked = true;
+  for (const k in AI) box('ai-' + k).addEventListener('change', () => chrome.storage.sync.set(AI[k]));
+  for (const k of ['reels', 'followed']) {
     box(k).checked = settings[k];
-    box(k).addEventListener('change', () => { chrome.storage.sync.set({ [k]: box(k).checked }); noteDim(); });
+    box(k).addEventListener('change', () => chrome.storage.sync.set({ [k]: box(k).checked }));
   }
-  noteDim();
 });
 
 function renderStats({ total = {}, days = {} } = {}) {

@@ -20,14 +20,20 @@
   "start": {
     "message": "Ouvrez Instagram pour commencer"
   },
-  "aiDim": {
-    "message": "Estomper les posts IA"
-  },
   "ai": {
-    "message": "Masquer les posts IA"
+    "message": "Posts IA"
   },
   "aiNote": {
     "message": "Signalés comme IA par Instagram"
+  },
+  "show": {
+    "message": "Afficher"
+  },
+  "dim": {
+    "message": "Estomper"
+  },
+  "hide": {
+    "message": "Masquer"
   },
   "reels": {
     "message": "Masquer les Reels"
@@ -40,12 +46,6 @@
   },
   "followedNote": {
     "message": "Même leurs posts IA et leurs Reels"
-  },
-  "dimNeedsAi": {
-    "message": "Les posts IA ne sont pas estompés tant que « Masquer les posts IA » est désactivé."
-  },
-  "dimNote": {
-    "message": "Les posts repérés restent visibles mais estompés, avec la raison. Désactivez pour les masquer."
   },
   "wordsNote": {
     "message": "Masque les posts dont la légende contient ces mots, sauf ceux des comptes autorisés."
@@ -94,9 +94,6 @@
   },
   "wordsFull": {
     "message": "Vous avez atteint la limite de $1 mots."
-  },
-  "dim": {
-    "message": "Estomper au lieu de masquer"
   },
   "remove": {
     "message": "Supprimer"

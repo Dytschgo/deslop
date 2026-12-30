@@ -71,8 +71,10 @@ const INSTAGRAM_FAULTS = [
   ['reason not on the picture', 'content.js', '  placeReasons();', '', 'fading in'],
   ['cropped pictures ignored', 'content.js', 'top: Math.max(picture.top, outer.top)', 'top: picture.top', 'profiles'],
   ['Block slop covers the reason', 'content.js', '? 32 : 0', '? 0 : 0', 'fading in'],
-  ['the menu says hide while it dims', 'popup.js', "dim && ai ? 'aiDim' : 'ai'", "'ai'", 'the menu says'],
-  ['no word that AI posts are off', 'popup.js', "? 'dimNeedsAi' :", "? 'dimNote' :", 'the menu says'],
+  ['Dim only hides', 'popup.js', 'dim: { ai: true, dim: true }', 'dim: { ai: true, dim: false }', 'show, dim'],
+  ['Show still hides', 'popup.js', 'show: { ai: false,', 'show: { ai: true,', 'show, dim'],
+  ['the menu forgets Dim', 'popup.js', "settings.dim ? 'dim' : 'hide'", "'hide'", 'show, dim'],
+  ['words dimmed instead of hidden', 'hide.css', 'html[data-di-on] [data-di-hide="words"],', '', 'words in'],
 ];
 
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);

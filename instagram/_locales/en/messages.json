@@ -20,14 +20,20 @@
   "start": {
     "message": "Open Instagram to start"
   },
-  "aiDim": {
-    "message": "Dim AI posts"
-  },
   "ai": {
-    "message": "Hide AI posts"
+    "message": "AI posts"
   },
   "aiNote": {
     "message": "Labelled by Instagram as AI"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "dim": {
+    "message": "Dim"
+  },
+  "hide": {
+    "message": "Hide"
   },
   "reels": {
     "message": "Hide Reels"
@@ -40,12 +46,6 @@
   },
   "followedNote": {
     "message": "Even their AI posts and Reels"
-  },
-  "dimNeedsAi": {
-    "message": "AI posts are not dimmed while “Hide AI posts” is off."
-  },
-  "dimNote": {
-    "message": "Keeps caught posts visible but faded, with the reason. Switch it off to hide them."
   },
   "wordsNote": {
     "message": "Hides posts with these words in the caption, except from accounts you allowed."
@@ -94,9 +94,6 @@
   },
   "wordsFull": {
     "message": "You have reached the limit of $1 words."
-  },
-  "dim": {
-    "message": "Dim instead of hide"
   },
   "remove": {
     "message": "Remove"

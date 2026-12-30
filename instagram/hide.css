@@ -3,7 +3,8 @@
 html[data-di-reels] a[href="/reels/"] { display: none !important; }
 
 html[data-di-on]:not([data-di-dim]) [data-di-hide],
-/* What you blocked yourself, and Reels, always go. */
+/* Only AI posts can be dimmed. The rest always goes. */
+html[data-di-on] [data-di-hide="words"],
 html[data-di-on] [data-di-hide="mine"],
 html[data-di-on] [data-di-hide="reels"] { display: none !important; }
 

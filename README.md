@@ -149,7 +149,7 @@ Nothing is sent to AiSList. Your blocks, words, counts and subscriptions stay in
 
 A second, separate extension for instagram.com lives in [`instagram`](instagram). It is new and not in the Chrome Web Store yet. To try it, follow **Install from the source code instead** above and choose the `instagram` folder.
 
-- **AI posts** go when Instagram labels the post or the whole account as AI.
+- **AI posts** go when Instagram labels the post or the whole account as AI. Choose **Dim** to fade them instead, or **Show** to leave them alone.
 - **Reels** can go from the feed, Explore and the sidebar. This is off until you switch it on.
 - **Accounts you block** go with one click on **Block slop**, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
 - **Words you choose** hide posts by their caption.
@@ -180,7 +180,7 @@ The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Tes
 node test/run.mjs         # 165 checks against a fake YouTube
 node test/faults.mjs      # breaks Deslop in 34 ways to check that the tests notice
 node test/instagram.mjs   # the same for the Instagram extension, 78 checks
-node test/faults.mjs 1/1 instagram  # and 26 ways to break it
+node test/faults.mjs 1/1 instagram  # and 28 ways to break it
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 
