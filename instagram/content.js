@@ -7,6 +7,12 @@ let wordIn = () => undefined; // caption -> the first of your words it contains
 let ready = false;
 const root = document.documentElement;
 
+// After an update this copy keeps running in open tabs, but can no longer ask for texts, save or
+// hear about changes in the menu. So fetch the texts it needs now, and ask for a refresh then.
+const TEXT = Object.fromEntries(['whyMine', 'whyAi', 'blockSlop', 'unblock', 'stale', 'refresh'].map((key) => [key, say(key)]));
+const [WORD_BEFORE, WORD_AFTER] = say('whyWord', '\n').split('\n');
+const whyText = ({ kind, word }) => ({ mine: TEXT.whyMine, ai: TEXT.whyAi, words: WORD_BEFORE + word + WORD_AFTER })[kind];
+
 // ---------- What page.js knows ----------
 
 const byCode = new Map();
@@ -82,7 +88,7 @@ function reasonToHide(post) {
   return null;
 }
 
-// Filters apply where Instagram picks the posts. A profile you open yourself is left alone.
+// Posts are hidden where Instagram picks them. What you open yourself is never hidden, only marked.
 // Opening a post puts it on top of the page you were on, so that keeps its filters.
 let filtering = false;
 function applySettings() {
@@ -97,6 +103,23 @@ function applySettings() {
 
 const shown = new WeakMap(); // element -> its post, for the Block slop button
 
+// The part of a post's picture you can see. A profile crops pictures that are taller than their
+// box, and in the Reels player the post is as wide as the window.
+function pictureBox(el) {
+  const outer = el.getBoundingClientRect();
+  const picture = [...el.querySelectorAll('video, img')].map((m) => m.getBoundingClientRect()).find((r) => r.width > 150) || outer;
+  return { outer, left: Math.max(picture.left, outer.left), top: Math.max(picture.top, outer.top) };
+}
+// Puts the reason on the picture. Measures everything first, so the page is laid out only once.
+function placeReasons() {
+  const places = [...document.querySelectorAll('[data-di-why]')].map((el) => [el, pictureBox(el)]);
+  for (const [el, { outer, left, top }] of places) {
+    if (!outer.width) continue; // hidden
+    el.style.setProperty('--di-x', `${Math.round(left - outer.left)}px`);
+    el.style.setProperty('--di-y', `${Math.round(top - outer.top)}px`);
+  }
+}
+
 function scan() {
   applySettings();
   if (!ready) return;
@@ -107,12 +130,17 @@ function scan() {
   for (const [el, post] of postsOnPage()) {
     // Instagram reuses elements, so start again each time.
     if (post) shown.set(el, post); else shown.delete(el);
-    const reason = post && !el.closest('[role="dialog"]') ? reasonToHide(post) : null;
-    set(el, 'data-di-hide', reason?.kind);
-    set(el, 'data-di-why', reason && reason.kind !== 'reels'
-      ? say({ mine: 'whyMine', words: 'whyWord', ai: 'whyAi' }[reason.kind], reason.word) : undefined);
-    if (reason && filtering) countHidden(post, reason);
+    const opened = !filtering || !!el.closest('[role="dialog"]'); // you went there yourself
+    let reason = post ? reasonToHide(post) : null;
+    if (opened && reason?.kind === 'reels') reason = null;
+    set(el, 'data-di-hide', opened ? undefined : reason?.kind);
+    // On a profile the pictures fade. A post you opened only says why it would be caught.
+    set(el, 'data-di-mark', opened && reason ? (el.matches('article') ? 'tell' : 'fade') : undefined);
+    set(el, 'data-di-why', reason ? whyText(reason) : undefined);
+    if (reason && !opened) countHidden(post, reason);
   }
+  placeReasons();
+  if (!chrome.runtime?.id) askToRefresh();
   if (hovered && !hovered.isConnected) hideHoverButton();
 }
 
@@ -134,7 +162,7 @@ let tallyTimer;
 function sendTally() {
   clearTimeout(tallyTimer);
   tallyTimer = undefined;
-  if (tally.length) chrome.runtime.sendMessage({ type: 'count', items: tally }).catch(() => {});
+  if (tally.length) chrome.runtime?.sendMessage?.({ type: 'count', items: tally }).catch(() => {});
   tally = [];
 }
 function countHidden({ id, account, user }, { kind, word }) {
@@ -157,12 +185,13 @@ function make(tag, className, text) {
 const toast = make('div', 'di-toast');
 toast.setAttribute('role', 'status');
 let toastTimer;
-function showToast(text, label, action) {
+function showToast(text, label, action, stay) {
   const button = label && make('button', '', label);
   button?.addEventListener('click', () => { toast.remove(); action(); });
   toast.replaceChildren(make('span', '', text), ...(button ? [button] : []));
   document.body.append(toast);
   clearTimeout(toastTimer);
+  if (stay) return;
   toastTimer = setTimeout(function close() {
     // Do not pull it away while someone is using it.
     if (toast.matches(':hover, :focus-within')) toastTimer = setTimeout(close, 2000);
@@ -170,9 +199,17 @@ function showToast(text, label, action) {
   }, 10000);
 }
 
+let asked = false;
+function askToRefresh() {
+  if (asked) return;
+  asked = true;
+  showToast(TEXT.stale, TEXT.refresh, () => location.reload(), true);
+}
+
 async function saveAccount(post, state) {
-  const ok = await chrome.runtime.sendMessage({ type: 'setAccount', account: { id: post.account, user: post.user }, state }).catch(() => false);
-  if (!ok) showToast(say('saveFailed'));
+  let ok = false;
+  try { ok = await chrome.runtime.sendMessage({ type: 'setAccount', account: { id: post.account, user: post.user }, state }); } catch {}
+  if (!ok && chrome.runtime?.id) showToast(say('saveFailed'));
   return ok;
 }
 
@@ -222,13 +259,13 @@ document.addEventListener('mouseover', (e) => {
     return;
   }
   if (el === hovered) return;
-  // On the picture, not on the account's name above it.
-  const picture = [...el.querySelectorAll('video, img')].find((m) => m.getBoundingClientRect().width > 150) || el;
-  const box = picture.getBoundingClientRect();
+  // On the picture, not on the account's name above it, and below the reason if there is one.
+  const box = pictureBox(el);
+  const reason = getComputedStyle(el, '::after').content.startsWith('"') ? 32 : 0;
   hovered = el;
-  hoverButton.textContent = say(isBlocked(shown.get(el)) ? 'unblock' : 'blockSlop');
+  hoverButton.textContent = TEXT[isBlocked(shown.get(el)) ? 'unblock' : 'blockSlop'];
   hoverButton.style.left = `${Math.max(box.left, 0) + 8}px`;
-  hoverButton.style.top = `${Math.max(box.top, 0) + 8}px`;
+  hoverButton.style.top = `${Math.max(box.top + reason, 0) + 8}px`;
   document.body.append(hoverButton);
 }, true);
 document.addEventListener('scroll', hideHoverButton, { capture: true, passive: true });
@@ -261,4 +298,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.accounts) accounts = changes.accounts.newValue || {};
   scan();
 });
+// Pictures get their size late, and the window can change.
+for (const type of ['load', 'loadedmetadata']) document.addEventListener(type, (e) => { if (e.target.closest?.('[data-di-why]')) scheduleScan(); }, true);
+addEventListener('resize', scheduleScan);
 new MutationObserver(scheduleScan).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', REEL] });

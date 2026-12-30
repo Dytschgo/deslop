@@ -21,10 +21,19 @@
     "message": "Abre Instagram para empezar"
   },
   "ai": {
-    "message": "Ocultar publicaciones de IA"
+    "message": "Publicaciones de IA"
   },
   "aiNote": {
     "message": "Etiquetadas como IA por Instagram"
+  },
+  "show": {
+    "message": "Mostrar"
+  },
+  "dim": {
+    "message": "Atenuar"
+  },
+  "hide": {
+    "message": "Ocultar"
   },
   "reels": {
     "message": "Ocultar Reels"
@@ -37,12 +46,6 @@
   },
   "followedNote": {
     "message": "Incluso sus publicaciones de IA y Reels"
-  },
-  "dimNeedsAi": {
-    "message": "Las publicaciones de IA no se atenúan mientras «Ocultar publicaciones de IA» esté desactivado."
-  },
-  "dimNote": {
-    "message": "Muestra el motivo. Los Reels y tus bloqueos siguen ocultos."
   },
   "wordsNote": {
     "message": "Oculta publicaciones con estas palabras en el texto, salvo de cuentas que permitiste."
@@ -92,9 +95,6 @@
   "wordsFull": {
     "message": "Has llegado al límite de $1 palabras."
   },
-  "dim": {
-    "message": "Atenuar en vez de ocultar"
-  },
   "remove": {
     "message": "Quitar"
   },
@@ -133,6 +133,12 @@
   },
   "whyAi": {
     "message": "Hecho con IA"
+  },
+  "stale": {
+    "message": "Deslop ha cambiado. Recarga la página para que vuelva a funcionar."
+  },
+  "refresh": {
+    "message": "Recargar"
   },
   "saveFailed": {
     "message": "No se pudo guardar. Recarga la página e inténtalo de nuevo."

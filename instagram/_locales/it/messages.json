@@ -21,10 +21,19 @@
     "message": "Apri Instagram per iniziare"
   },
   "ai": {
-    "message": "Nascondi i post IA"
+    "message": "Post IA"
   },
   "aiNote": {
     "message": "Etichettati come IA da Instagram"
+  },
+  "show": {
+    "message": "Mostra"
+  },
+  "dim": {
+    "message": "Attenua"
+  },
+  "hide": {
+    "message": "Nascondi"
   },
   "reels": {
     "message": "Nascondi i Reels"
@@ -37,12 +46,6 @@
   },
   "followedNote": {
     "message": "Anche i loro post IA e Reels"
-  },
-  "dimNeedsAi": {
-    "message": "I post IA non vengono attenuati finché «Nascondi i post IA» è disattivato."
-  },
-  "dimNote": {
-    "message": "Mostra il motivo. I Reels e i tuoi blocchi restano nascosti."
   },
   "wordsNote": {
     "message": "Nasconde i post con queste parole nella didascalia, tranne quelli degli account consentiti."
@@ -92,9 +95,6 @@
   "wordsFull": {
     "message": "Hai raggiunto il limite di $1 parole."
   },
-  "dim": {
-    "message": "Attenua invece di nascondere"
-  },
   "remove": {
     "message": "Rimuovi"
   },
@@ -133,6 +133,12 @@
   },
   "whyAi": {
     "message": "Creato con l’IA"
+  },
+  "stale": {
+    "message": "Deslop è cambiato. Ricarica la pagina perché funzioni di nuovo."
+  },
+  "refresh": {
+    "message": "Ricarica"
   },
   "saveFailed": {
     "message": "Salvataggio non riuscito. Ricarica la pagina e riprova."

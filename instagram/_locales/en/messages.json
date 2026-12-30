@@ -21,10 +21,19 @@
     "message": "Open Instagram to start"
   },
   "ai": {
-    "message": "Hide AI posts"
+    "message": "AI posts"
   },
   "aiNote": {
     "message": "Labelled by Instagram as AI"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "dim": {
+    "message": "Dim"
+  },
+  "hide": {
+    "message": "Hide"
   },
   "reels": {
     "message": "Hide Reels"
@@ -37,12 +46,6 @@
   },
   "followedNote": {
     "message": "Even their AI posts and Reels"
-  },
-  "dimNeedsAi": {
-    "message": "AI posts are not dimmed while “Hide AI posts” is off."
-  },
-  "dimNote": {
-    "message": "Shows the reason. Reels and your own blocks stay hidden."
   },
   "wordsNote": {
     "message": "Hides posts with these words in the caption, except from accounts you allowed."
@@ -92,9 +95,6 @@
   "wordsFull": {
     "message": "You have reached the limit of $1 words."
   },
-  "dim": {
-    "message": "Dim instead of hide"
-  },
   "remove": {
     "message": "Remove"
   },
@@ -133,6 +133,12 @@
   },
   "whyAi": {
     "message": "Made with AI"
+  },
+  "stale": {
+    "message": "Deslop has changed. Refresh the page so it works again."
+  },
+  "refresh": {
+    "message": "Refresh"
   },
   "saveFailed": {
     "message": "Could not save that. Refresh the page and try again."

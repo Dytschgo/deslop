@@ -3,18 +3,24 @@
 html[data-di-reels] a[href="/reels/"] { display: none !important; }
 
 html[data-di-on]:not([data-di-dim]) [data-di-hide],
-/* What you blocked yourself, and Reels, always go. */
+/* Only AI posts can be dimmed. The rest always goes. */
+html[data-di-on] [data-di-hide="words"],
 html[data-di-on] [data-di-hide="mine"],
 html[data-di-on] [data-di-hide="reels"] { display: none !important; }
 
 /* Dimmed instead: faded, with the reason on top, and back to normal while you point at it.
    In the Reels player the pointer is always on the Reel, so there it stays faded. */
-html[data-di-on][data-di-dim] [data-di-hide] {
-  position: relative;
+html[data-di-on][data-di-dim] [data-di-hide],
+/* On a profile caught posts always fade, because hiding them would leave it empty. */
+html [data-di-mark="fade"] {
   & > * { opacity: .16; filter: grayscale(1); transition: opacity .15s; }
   html:not([data-di-player]) &:is(:hover, :focus-within) > * { opacity: 1; filter: none; }
+}
+html[data-di-on][data-di-dim] [data-di-hide],
+html [data-di-mark] {
+  position: relative;
   &::after {
-    content: attr(data-di-why); position: absolute; z-index: 1; top: 8px; left: 8px; max-width: calc(100% - 16px); box-sizing: border-box;
+    content: attr(data-di-why); position: absolute; z-index: 1; top: calc(var(--di-y, 0px) + 8px); left: calc(var(--di-x, 0px) + 8px); max-width: calc(100% - var(--di-x, 0px) - 16px); box-sizing: border-box;
     padding: 4px 10px; overflow: hidden; border-radius: 12px; background: #171A0E; color: #C4EE4C; pointer-events: none;
     font: 500 12px/18px system-ui, sans-serif; text-overflow: ellipsis; white-space: nowrap;
   }

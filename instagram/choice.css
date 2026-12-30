@@ -1,0 +1,10 @@
+/* Show, Dim or Hide. Apart from popup.css, which is the same as in Deslop for YouTube. */
+.choice { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 7px 0 9px; }
+.choice small { display: block; color: var(--muted); font-size: 12px; line-height: 16px; }
+.choice output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.choice > div { grid-column: 1 / -1; display: flex; padding: 3px; border-radius: 10px; background: var(--line); }
+.choice label { position: relative; flex: 1; cursor: pointer; }
+.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.choice label span { display: block; padding: 5px 4px; border-radius: 7px; font-size: 13px; font-weight: 500; text-align: center; transition: background .15s; }
+.choice :checked + span { background: var(--slime); color: var(--ink); }
+.choice :focus-visible + span { outline: 2px solid var(--action); outline-offset: 2px; }

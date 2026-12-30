@@ -21,10 +21,19 @@
     "message": "Öffne Instagram, um zu starten"
   },
   "ai": {
-    "message": "KI-Beiträge ausblenden"
+    "message": "KI-Beiträge"
   },
   "aiNote": {
     "message": "Von Instagram als KI markiert"
+  },
+  "show": {
+    "message": "Zeigen"
+  },
+  "dim": {
+    "message": "Abdunkeln"
+  },
+  "hide": {
+    "message": "Ausblenden"
   },
   "reels": {
     "message": "Reels ausblenden"
@@ -37,12 +46,6 @@
   },
   "followedNote": {
     "message": "Auch ihre KI-Beiträge und Reels"
-  },
-  "dimNeedsAi": {
-    "message": "KI-Beiträge werden nicht abgedunkelt, solange „KI-Beiträge ausblenden“ aus ist."
-  },
-  "dimNote": {
-    "message": "Zeigt den Grund. Reels und deine Blockierungen bleiben weg."
   },
   "wordsNote": {
     "message": "Blendet Beiträge mit diesen Wörtern im Text aus, außer von Konten, die du erlaubt hast."
@@ -92,9 +95,6 @@
   "wordsFull": {
     "message": "Du hast das Limit von $1 Wörtern erreicht."
   },
-  "dim": {
-    "message": "Abdunkeln statt ausblenden"
-  },
   "remove": {
     "message": "Entfernen"
   },
@@ -133,6 +133,12 @@
   },
   "whyAi": {
     "message": "Mit KI erstellt"
+  },
+  "stale": {
+    "message": "Deslop hat sich geändert. Lade die Seite neu, damit es wieder funktioniert."
+  },
+  "refresh": {
+    "message": "Neu laden"
   },
   "saveFailed": {
     "message": "Das konnte nicht gespeichert werden. Lade die Seite neu und versuche es noch einmal."
