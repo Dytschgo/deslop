@@ -18,6 +18,7 @@ const FAULTS = [
   ['checked videos stay invisible', 'hide.css', 'animation: yd-wait 1.2s;', 'opacity: 0;', 'never stay blank'],
   ['new videos not held back', 'hide.css', 'animation: yd-wait 1.2s;', '', 'never stay blank'],
   ['card channel not read', 'page.js', "card.setAttribute('data-yd-src', source)", 'void 0', 'known channels'],
+  ['channel on the signed-in home page not read', 'page.js', 'dataOf(card)?.content?.lockupViewModel', 'undefined', 'known channels'],
   ['full storage not cleaned', 'worker.js', 'await tidy(2000);', '', 'storage is full'],
   ['double click opens a video', 'content.js', 'if (Date.now() > quietUntil || e.detail < 2) return;', 'return;', 'double clicks'],
   ['old checks overwrite new blocks', 'content.js', 'if (cardIds.get(card) !== id || latest.get(card) !== check) return;', 'if (cardIds.get(card) !== id) return;', 'not overwritten'],

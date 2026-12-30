@@ -186,12 +186,13 @@ export const tests = {
     ok('hidden after recovery', await t.hidden(V.slop, 15000));
   },
   async 'known channels need no lookup'(t, ok) {
-    const a = vid('inlist'), b = vid('sidebar');
-    await t.reset(world({ videos: { ...videos, [a]: { level: 0, channel: listed }, [b]: { level: 0, channel: listed } }, lookupDelay: 3000,
-      page: () => search([card(a, { data: true, channel: listed }), lockup(b, listed), card(V.good, { data: true, channel: good })]) }));
+    const a = vid('inlist'), b = vid('sidebar'), c = vid('home');
+    await t.reset(world({ videos: { ...videos, [a]: { level: 0, channel: listed }, [b]: { level: 0, channel: listed }, [c]: { level: 0, channel: listed } }, lookupDelay: 3000,
+      page: () => search([card(a, { data: true, channel: listed }), lockup(b, listed), lockup(c, listed, { home: true }), card(V.good, { data: true, channel: good })]) }));
     await t.open('/results');
     ok('search card hidden at once', await t.hidden(a, 1500));
     ok('sidebar card hidden at once', await t.hidden(b, 1500));
+    ok('signed-in home card hidden at once', await t.hidden(c, 1500));
     ok('only the unknown one was looked up', t.world.lookups.every((l) => l.id === V.good));
   },
   async 'asks only when the answer matters'(t, ok) {

@@ -16,10 +16,15 @@
     return undefined;
   }
 
+  function dataOf(el) {
+    const raw = el?.rawProps?.data;
+    return typeof raw === 'function' ? raw() : raw;
+  }
+
   function sourceOf(card) {
     const inner = card.matches('yt-lockup-view-model') ? card : card.querySelector('yt-lockup-view-model');
-    const raw = inner?.rawProps?.data;
-    const lockup = typeof raw === 'function' ? raw() : raw;
+    // On the signed-in home page only the card around it has the data.
+    const lockup = [dataOf(inner), dataOf(card)?.content?.lockupViewModel].find((l) => l?.contentId);
     let video, owner, name;
     if (lockup?.contentId) {
       video = lockup.contentId;

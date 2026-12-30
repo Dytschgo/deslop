@@ -115,12 +115,13 @@ export function card(id, { data = false, channel, title = 'Title ' + id } = {}) 
 <h3><a id="video-title" href="/watch?v=${id}">${title}</a></h3></ytd-video-renderer>`;
 }
 
-export function lockup(id, channel, { radio, mix } = {}) {
-  return `<yt-lockup-view-model id="${id}"><script>{ const d = ${JSON.stringify({ contentId: mix ? 'RD' + id : id, metadata: { lockupMetadataViewModel: {
+export function lockup(id, channel, { radio, mix, home } = {}) {
+  // On the signed-in home page the card around it holds the data.
+  return `${home ? `<ytd-rich-item-renderer id="${id}">` : ''}<yt-lockup-view-model ${home ? '' : `id="${id}"`}><script>{ const d = ${JSON.stringify({ contentId: mix ? 'RD' + id : id, metadata: { lockupMetadataViewModel: {
     image: { tap: { browseEndpoint: { browseId: channel.id, canonicalBaseUrl: '/' + channel.handle } } },
     metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: channel.name } }] }] } } } } })};
-document.currentScript.parentElement.rawProps = { data: () => d }; }</script>
-<h3><a href="/watch?v=${id}${radio || mix ? `&list=RD${id}&start_radio=1` : ''}">Title ${id}</a></h3></yt-lockup-view-model>`;
+${home ? 'document.currentScript.parentElement.parentElement.rawProps = { data: () => ({ content: { lockupViewModel: d } }) }' : 'document.currentScript.parentElement.rawProps = { data: () => d }'}; }</script>
+<h3><a href="/watch?v=${id}${radio || mix ? `&list=RD${id}&start_radio=1` : ''}">Title ${id}</a></h3></yt-lockup-view-model>${home ? '</ytd-rich-item-renderer>' : ''}`;
 }
 
 export const short = (id) => `<ytm-shorts-lockup-view-model id="${id}"><a href="/shorts/${id}">${id}</a></ytm-shorts-lockup-view-model>`;
