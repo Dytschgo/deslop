@@ -76,6 +76,7 @@ export const tests = {
     for (const k of ['slop', 'listed', 'light']) ok(k + ' hidden', await t.hidden(V[k]));
     ok('Shorts hidden', !(await t.visible(vid('short'))));
     ok('Shorts sidebar entry hidden', await t.page.run(() => !document.querySelector('ytd-guide-entry-renderer').getClientRects().length));
+    ok('so is the one in the narrow sidebar', await t.page.run(() => !document.querySelector('ytd-mini-guide-entry-renderer').getClientRects().length));
     ok('good video stays', await t.visible(V.good));
   },
   async 'each switch works without a refresh'(t, ok) {

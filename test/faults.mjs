@@ -11,6 +11,7 @@ const FAULTS = [
   ['YouTube badge ignored', 'content.js', "return BADGED;", "return NONE;", 'hides labelled'],
   ['description label ignored', 'content.js', '? DESCRIPTION_ONLY : NONE', '? NONE : NONE', 'hides labelled'],
   ['Shorts rule removed', 'hide.css', 'html[data-yd-shorts] :is(', 'html[data-broken] :is(', 'hides labelled'],
+  ['Shorts left in the narrow sidebar', 'hide.css', 'ytd-mini-guide-entry-renderer:has(', 'ytd-none:has(', 'hides labelled'],
   ['subscriptions ignored', 'content.js', 'return settings.subscribed && isSubscribed(channelId, videoId);', 'return false;', 'subscriptions'],
   ['lookups carry your account', 'content.js', "credentials: 'omit'", "credentials: 'include'", 'anonymous'],
   ['failed lookups never retried', 'content.js', 'return retryLater(card, id);', 'return;', 'recovers'],

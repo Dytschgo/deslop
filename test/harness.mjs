@@ -105,6 +105,7 @@ export const search = (cards) => `<!doctype html><meta charset="utf-8"><title>t<
 <style>body{margin:0}ytd-video-renderer,yt-lockup-view-model,ytd-rich-item-renderer,ytm-shorts-lockup-view-model{display:block;height:120px}
 ytd-thumbnail{display:block;width:200px;height:110px}ytd-guide-entry-renderer{display:block}#thumbnail{display:block;height:100%}</style>
 <ytd-guide-entry-renderer><a title="Shorts" href="/shorts/">Shorts</a></ytd-guide-entry-renderer>
+<ytd-mini-guide-entry-renderer><a href="/shorts/" aria-label="Shorts">Shorts</a></ytd-mini-guide-entry-renderer>
 <div id="list">${cards.join('')}</div>`;
 
 export function card(id, { data = false, channel, title = 'Title ' + id } = {}) {
