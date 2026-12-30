@@ -134,6 +134,12 @@
   "whyAi": {
     "message": "Créée avec l’IA"
   },
+  "stale": {
+    "message": "Deslop a changé. Actualisez la page pour qu’il fonctionne à nouveau."
+  },
+  "refresh": {
+    "message": "Actualiser"
+  },
   "saveFailed": {
     "message": "Enregistrement impossible. Actualisez la page et réessayez."
   },

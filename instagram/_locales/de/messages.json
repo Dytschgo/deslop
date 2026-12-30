@@ -134,6 +134,12 @@
   "whyAi": {
     "message": "Mit KI erstellt"
   },
+  "stale": {
+    "message": "Deslop hat sich geändert. Lade die Seite neu, damit es wieder funktioniert."
+  },
+  "refresh": {
+    "message": "Neu laden"
+  },
   "saveFailed": {
     "message": "Das konnte nicht gespeichert werden. Lade die Seite neu und versuche es noch einmal."
   },

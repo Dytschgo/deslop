@@ -7,9 +7,9 @@ let wordIn = () => undefined; // caption -> the first of your words it contains
 let ready = false;
 const root = document.documentElement;
 
-// After an update this copy keeps running in open tabs, but can no longer ask for texts or save.
-// So fetch the texts it needs now.
-const TEXT = Object.fromEntries(['whyMine', 'whyAi', 'blockSlop', 'unblock', 'saveFailed'].map((key) => [key, say(key)]));
+// After an update this copy keeps running in open tabs, but can no longer ask for texts, save or
+// hear about changes in the menu. So fetch the texts it needs now, and ask for a refresh then.
+const TEXT = Object.fromEntries(['whyMine', 'whyAi', 'blockSlop', 'unblock', 'stale', 'refresh'].map((key) => [key, say(key)]));
 const [WORD_BEFORE, WORD_AFTER] = say('whyWord', '\n').split('\n');
 const whyText = ({ kind, word }) => ({ mine: TEXT.whyMine, ai: TEXT.whyAi, words: WORD_BEFORE + word + WORD_AFTER })[kind];
 
@@ -140,6 +140,7 @@ function scan() {
     if (reason && !opened) countHidden(post, reason);
   }
   placeReasons();
+  if (!chrome.runtime?.id) askToRefresh();
   if (hovered && !hovered.isConnected) hideHoverButton();
 }
 
@@ -184,12 +185,13 @@ function make(tag, className, text) {
 const toast = make('div', 'di-toast');
 toast.setAttribute('role', 'status');
 let toastTimer;
-function showToast(text, label, action) {
+function showToast(text, label, action, stay) {
   const button = label && make('button', '', label);
   button?.addEventListener('click', () => { toast.remove(); action(); });
   toast.replaceChildren(make('span', '', text), ...(button ? [button] : []));
   document.body.append(toast);
   clearTimeout(toastTimer);
+  if (stay) return;
   toastTimer = setTimeout(function close() {
     // Do not pull it away while someone is using it.
     if (toast.matches(':hover, :focus-within')) toastTimer = setTimeout(close, 2000);
@@ -197,10 +199,17 @@ function showToast(text, label, action) {
   }, 10000);
 }
 
+let asked = false;
+function askToRefresh() {
+  if (asked) return;
+  asked = true;
+  showToast(TEXT.stale, TEXT.refresh, () => location.reload(), true);
+}
+
 async function saveAccount(post, state) {
   let ok = false;
   try { ok = await chrome.runtime.sendMessage({ type: 'setAccount', account: { id: post.account, user: post.user }, state }); } catch {}
-  if (!ok) showToast(TEXT.saveFailed);
+  if (!ok && chrome.runtime?.id) showToast(say('saveFailed'));
   return ok;
 }
 

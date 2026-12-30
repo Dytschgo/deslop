@@ -88,7 +88,7 @@ async function click(t, { x, y }, clicks = 1) {
   for (let c = 1; c <= clicks; c++) {
     await mouse(t, 'mousePressed', x, y, { button: 'left', clickCount: c });
     await mouse(t, 'mouseReleased', x, y, { button: 'left', clickCount: c });
-    if (clicks > 1) await sleep(200);
+    if (clicks > 1) await sleep(500);
   }
 }
 // Where the reason and the Block slop button sit, measured from the visible corner of the picture.
@@ -329,7 +329,7 @@ const tests = {
     const shared = (f) => fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8').replaceAll('\r', '');
     ok('the two menus share one style', shared('deslop/popup.css') === shared('instagram/popup.css'));
   },
-  // Keep this one last: it replaces the extension, so the menu the other tests use is gone.
+  // Keep this one last: this browser does not start the extension again after a reload.
   async 'an open tab survives an update'(t, ok) {
     await set(t, { dim: true });
     await t.open('/');
@@ -341,8 +341,9 @@ const tests = {
     const look = (id) => t.page.run((i) => getComputedStyle(document.getElementById(i), '::after').content, id);
     ok('new posts still get their reason', await look('ai') === '"Made with AI"' && await look('aiAccount') === '"Made with AI"');
     ok('and others stay clear', await look('plain') === 'none');
-    await click(t, await button(t, 'plain'));
-    ok('Block slop says to refresh', await until(async () => /Refresh the page/.test(await toast(t))));
+    ok('it asks for a refresh', /Refresh the page/.test(await toast(t)));
+    await t.page.run(() => { window.before = true; document.querySelector('.di-toast button').click(); });
+    ok('and the button does that', await until(() => t.page.run(() => !window.before && document.readyState === 'complete').catch(() => false)));
   },
 };
 

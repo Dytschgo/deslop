@@ -68,6 +68,7 @@ const INSTAGRAM_FAULTS = [
   ['dimmed without a reason', 'hide.css', 'content: attr(data-di-why);', "content: '';", 'dimming'],
   ['posts counted twice', 'worker.js', 'if (seen.ids[id] ||', 'if (', 'counts'],
   ['open tabs lose the reason after an update', 'content.js', "reason ? whyText(reason) : undefined", "reason ? say('whyAi') : undefined", 'survives'],
+  ['no word that a tab is out of date', 'content.js', 'if (!chrome.runtime?.id) askToRefresh();', '', 'survives'],
   ['dimmed Reels clear under the pointer', 'hide.css', 'html:not([data-di-player]) &:is', '&:is', 'fading in'],
   ['reason not on the picture', 'content.js', '  placeReasons();', '', 'fading in'],
   ['cropped pictures ignored', 'content.js', 'top: Math.max(picture.top, outer.top)', 'top: picture.top', 'profiles'],

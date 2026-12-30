@@ -134,6 +134,12 @@
   "whyAi": {
     "message": "Hecho con IA"
   },
+  "stale": {
+    "message": "Deslop ha cambiado. Recarga la página para que vuelva a funcionar."
+  },
+  "refresh": {
+    "message": "Recargar"
+  },
   "saveFailed": {
     "message": "No se pudo guardar. Recarga la página e inténtalo de nuevo."
   },
