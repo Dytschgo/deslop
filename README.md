@@ -154,7 +154,7 @@ A second, separate extension for instagram.com lives in [`instagram`](instagram)
 - **Accounts you block** go with one click on **Block slop**, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>.
 - **Words you choose** hide posts by their caption.
 
-Accounts you follow stay visible unless you block them or a caption contains one of your words. Profiles you open yourself are never filtered. AI that Instagram has not labelled still gets through, and it cannot change the phone app.
+Accounts you follow stay visible unless you block them or a caption contains one of your words. On a profile you open yourself nothing is hidden: caught posts are faded with the reason. A post you open says why it would be caught. AI that Instagram has not labelled still gets through, and it cannot change the phone app.
 
 It only reads what Instagram already sent to the page and makes no requests of its own. See its [privacy policy](PRIVACY-INSTAGRAM.md). It is not affiliated with Instagram or Meta.
 
@@ -179,8 +179,8 @@ The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Tes
 ```sh
 node test/run.mjs         # 165 checks against a fake YouTube
 node test/faults.mjs      # breaks Deslop in 34 ways to check that the tests notice
-node test/instagram.mjs   # the same for the Instagram extension, 63 checks
-node test/faults.mjs 1/1 instagram  # and 20 ways to break it
+node test/instagram.mjs   # the same for the Instagram extension, 71 checks
+node test/faults.mjs 1/1 instagram  # and 22 ways to break it
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 

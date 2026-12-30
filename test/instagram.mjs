@@ -116,10 +116,13 @@ const tests = {
     // Notes on every drawn frame whether the AI post had a box.
     await t.page.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `window.seen = 0; window.frames_ = 0; (function look() { requestAnimationFrame(() => {
       setTimeout(() => { const el = document.getElementById('ai'); frames_++; if (el?.getClientRects().length && document.documentElement.hasAttribute('data-di-on')) seen++; look(); }); }); })()` });
-    await t.open('/explore/');
-    await settled(t);
-    const r = await t.page.run(() => ({ seen, frames: frames_, there: !!document.getElementById('ai') }));
-    ok(`seen in ${r.seen} of ${r.frames} frames`, r.there && r.frames > 5 && r.seen === 0);
+    // Several times, because a late scan is now and then early enough by luck.
+    for (let i = 0; i < 4; i++) {
+      await t.open('/explore/');
+      await settled(t);
+      const r = await t.page.run(() => ({ seen, frames: frames_, there: !!document.getElementById('ai') }));
+      ok(`seen in ${r.seen} of ${r.frames} frames`, r.there && r.frames > 5 && r.seen === 0);
+    }
   },
   async 'accounts you follow'(t, ok) {
     await set(t, { followed: false });
@@ -146,10 +149,18 @@ const tests = {
     await settled(t);
     ok('AI Reels are skipped, others stay', same(await shown(t), ['plain', 'reel']));
   },
-  async 'profiles are left alone'(t, ok) {
+  async 'profiles fade but stay complete'(t, ok) {
+    await set(t, { reels: true });
     await t.open('/maker_2/');
     await sleep(700);
     ok('everything is shown', (await shown(t)).length === all.length);
+    const look = (id) => t.page.run((i) => { const link = document.querySelector('#' + i + ' a'); const el = link.closest('[data-di-mark]');
+      return { faded: !!el && Number(getComputedStyle(el.firstElementChild).opacity) < 0.3, why: el ? getComputedStyle(el, '::after').content : '' }; }, id);
+    const ai = await look('ai');
+    ok('AI posts are faded with the reason, without the dim switch', ai.faded && ai.why === '"Made with AI"');
+    ok('Reels and followed accounts are not', !(await look('reel')).faded && !(await look('followedAi')).faded && !(await look('plain')).faded);
+    await sleep(1300);
+    ok('nothing counts as hidden', !(await t.get('stats'))?.total?.ai);
     const b = await button(t, 'ai');
     ok('blocking works there too', b?.text === 'Block slop');
     await click(t, b);
@@ -168,6 +179,10 @@ const tests = {
     await sleep(400);
     ok('the page behind stays filtered', !(await shown(t)).includes('ai'));
     ok('the opened post is shown', await t.visible('opened'));
+    const opened = await t.page.run(() => { const el = document.getElementById('opened'); return { why: getComputedStyle(el, '::after').content, opacity: getComputedStyle(el.firstElementChild).opacity }; });
+    ok('and says it is AI, unfaded', opened.why === '"Made with AI"' && opened.opacity === '1');
+    await set(t, { ai: false });
+    ok('until AI is switched off', await until(() => t.page.run(() => !document.getElementById('opened').hasAttribute('data-di-mark'))));
   },
   async 'block, undo and double clicks'(t, ok) {
     await t.open('/');

@@ -82,7 +82,7 @@ function reasonToHide(post) {
   return null;
 }
 
-// Filters apply where Instagram picks the posts. A profile you open yourself is left alone.
+// Posts are hidden where Instagram picks them. What you open yourself is never hidden, only marked.
 // Opening a post puts it on top of the page you were on, so that keeps its filters.
 let filtering = false;
 function applySettings() {
@@ -107,11 +107,15 @@ function scan() {
   for (const [el, post] of postsOnPage()) {
     // Instagram reuses elements, so start again each time.
     if (post) shown.set(el, post); else shown.delete(el);
-    const reason = post && !el.closest('[role="dialog"]') ? reasonToHide(post) : null;
-    set(el, 'data-di-hide', reason?.kind);
+    const opened = !filtering || !!el.closest('[role="dialog"]'); // you went there yourself
+    let reason = post ? reasonToHide(post) : null;
+    if (opened && reason?.kind === 'reels') reason = null;
+    set(el, 'data-di-hide', opened ? undefined : reason?.kind);
+    // On a profile the pictures fade. A post you opened only says why it would be caught.
+    set(el, 'data-di-mark', opened && reason ? (el.matches('article') ? 'tell' : 'fade') : undefined);
     set(el, 'data-di-why', reason && reason.kind !== 'reels'
       ? say({ mine: 'whyMine', words: 'whyWord', ai: 'whyAi' }[reason.kind], reason.word) : undefined);
-    if (reason && filtering) countHidden(post, reason);
+    if (reason && !opened) countHidden(post, reason);
   }
   if (hovered && !hovered.isConnected) hideHoverButton();
 }
