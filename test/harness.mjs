@@ -50,7 +50,7 @@ export function nextResponse(world, id) {
   const v = world.videos[id];
   if (!v) return {};
   const badge = v.level === 2
-    ? [{ metadataBadgeRenderer: { label: 'AI', accessibilityData: { label: 'AI: Content was made with AI' } } }] : undefined;
+    ? [{ metadataBadgeRenderer: { icon: { iconType: 'INFO' }, label: 'AI', accessibilityData: { label: 'AI: Content was made with AI' } } }] : undefined;
   return {
     contents: { twoColumnWatchNextResults: { results: { results: { contents: [
       { videoPrimaryInfoRenderer: { title: text(id), ...(badge && { badges: badge }), ...(v.date && { dateText: { simpleText: v.date } }) } },
@@ -61,6 +61,7 @@ export function nextResponse(world, id) {
           channelId: v.channel.id, subscribed: !!world.subscriptions?.includes(v.channel.id) } },
       } },
     ] } } } },
+    currentVideoEndpoint: { watchEndpoint: { videoId: id } },
     engagementPanels: v.level ? [{ engagementPanelSectionListRenderer: { content: { structuredDescriptionContentRenderer: {
       items: [{ howThisWasMadeSectionViewModel: { bodyHeader: { content: 'Made with AI' } } }] } } } }] : [],
   };
@@ -104,6 +105,7 @@ export const search = (cards) => `<!doctype html><meta charset="utf-8"><title>t<
 <style>body{margin:0}ytd-video-renderer,yt-lockup-view-model,ytd-rich-item-renderer,ytm-shorts-lockup-view-model{display:block;height:120px}
 ytd-thumbnail{display:block;width:200px;height:110px}ytd-guide-entry-renderer{display:block}#thumbnail{display:block;height:100%}</style>
 <ytd-guide-entry-renderer><a title="Shorts" href="/shorts/">Shorts</a></ytd-guide-entry-renderer>
+<ytd-mini-guide-entry-renderer><a href="/shorts/" aria-label="Shorts">Shorts</a></ytd-mini-guide-entry-renderer>
 <div id="list">${cards.join('')}</div>`;
 
 export function card(id, { data = false, channel, title = 'Title ' + id } = {}) {
@@ -114,16 +116,20 @@ export function card(id, { data = false, channel, title = 'Title ' + id } = {}) 
 <h3><a id="video-title" href="/watch?v=${id}">${title}</a></h3></ytd-video-renderer>`;
 }
 
-export function lockup(id, channel, { radio, mix } = {}) {
-  return `<yt-lockup-view-model id="${id}"><script>{ const d = ${JSON.stringify({ contentId: mix ? 'RD' + id : id, metadata: { lockupMetadataViewModel: {
+export function lockup(id, channel, { radio, mix, home } = {}) {
+  // On the signed-in home page the card around it holds the data.
+  return `${home ? `<ytd-rich-item-renderer id="${id}">` : ''}<yt-lockup-view-model ${home ? '' : `id="${id}"`}><script>{ const d = ${JSON.stringify({ contentId: mix ? 'RD' + id : id, metadata: { lockupMetadataViewModel: {
     image: { tap: { browseEndpoint: { browseId: channel.id, canonicalBaseUrl: '/' + channel.handle } } },
     metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: channel.name } }] }] } } } } })};
-document.currentScript.parentElement.rawProps = { data: () => d }; }</script>
-<h3><a href="/watch?v=${id}${radio || mix ? `&list=RD${id}&start_radio=1` : ''}">Title ${id}</a></h3></yt-lockup-view-model>`;
+${home ? 'document.currentScript.parentElement.parentElement.rawProps = { data: () => ({ content: { lockupViewModel: d } }) }' : 'document.currentScript.parentElement.rawProps = { data: () => d }'}; }</script>
+<h3><a href="/watch?v=${id}${radio || mix ? `&list=RD${id}&start_radio=1` : ''}">Title ${id}</a></h3></yt-lockup-view-model>${home ? '</ytd-rich-item-renderer>' : ''}`;
 }
 
 export const short = (id) => `<ytm-shorts-lockup-view-model id="${id}"><a href="/shorts/${id}">${id}</a></ytm-shorts-lockup-view-model>`;
-export const watch = (id) => `<!doctype html><meta charset="utf-8"><ytd-watch-metadata><div id="owner"><button>Subscribe</button></div></ytd-watch-metadata>`;
+// With `data`, the page itself knows the video, as on YouTube.
+export const watch = (id, data) => `<!doctype html><meta charset="utf-8"><ytd-watch-flexy></ytd-watch-flexy>
+${data ? `<script>document.querySelector('ytd-watch-flexy').data = ${JSON.stringify(data)}</script>` : ''}
+<ytd-watch-metadata><div id="owner"><button>Subscribe</button></div></ytd-watch-metadata>`;
 
 // ---------- Browser ----------
 
@@ -262,7 +268,8 @@ export async function start({ ext = EXT, world = fakeWorld(), lang = 'en-US' } =
     server.closeAllConnections();
     server.close();
     await sleep(100);
-    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+    // Windows can hold on to a closed browser's files for a moment. A leftover folder is not a failed test.
+    try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { console.warn('Left behind: ' + tmp, e.code); }
   };
   return ctx;
 }

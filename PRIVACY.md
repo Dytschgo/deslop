@@ -1,6 +1,6 @@
 # Deslop privacy policy
 
-Last updated: 28 December 2026
+Last updated: 30 December 2026
 
 Deslop is a free browser extension that hides Shorts and AI-made videos on YouTube. It has no server, no account, no ads and no analytics. The developer receives no data from it.
 
@@ -21,7 +21,7 @@ Your switches use the browser's sync storage. If browser sync is on, your browse
 
 | Sent to | What | When | Why |
 | --- | --- | --- | --- |
-| YouTube | The IDs of videos on the page you are viewing | While you browse YouTube with Deslop on | To find out whether YouTube labels them as made with AI, which channel they belong to and when they came out. Sent without your YouTube login. |
+| YouTube | The IDs of videos on the page you are viewing | While you browse YouTube, for videos a filter needs to know more about. Never when **Ask YouTube about videos** is off | To find out whether YouTube labels them as made with AI, which channel they belong to and when they came out. Sent without your YouTube login. |
 | YouTube | Requests for your subscriptions page and, if needed, a video's page | When a channel is about to be hidden and **Let my subscriptions through** is on | To avoid hiding channels you subscribe to. Sent with your YouTube login, as when you open those pages yourself. |
 | GitHub | A download request with no information about you or what you watch | About twice a day | To update the community list. |
 

@@ -122,6 +122,15 @@
   "skipNote": {
     "message": "Riproduce invece un suggerimento senza IA"
   },
+  "ask": {
+    "message": "Chiedi a YouTube dei video"
+  },
+  "askNote": {
+    "message": "Trova etichette IA e date, senza il tuo account. Se disattivato: vengono nascosti solo Shorts, parole e canali noti."
+  },
+  "needsAsk": {
+    "message": "Richiede “Chiedi a YouTube dei video” in “Altre opzioni”"
+  },
   "hidden": {
     "message": "Nascosti di recente"
   },

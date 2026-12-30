@@ -1,6 +1,7 @@
 // Runs inside YouTube's own page, only to read which channel each video card belongs to.
 // YouTube keeps that on the card but does not show it everywhere. The answer is written to
 // the card as data-yd-src, which lets content.js hide known channels without a lookup.
+// The same goes for the video you are watching: its channel and AI badge are on the page already.
 
 (() => {
   const CARDS = 'ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, yt-lockup-view-model';
@@ -15,10 +16,15 @@
     return undefined;
   }
 
+  function dataOf(el) {
+    const raw = el?.rawProps?.data;
+    return typeof raw === 'function' ? raw() : raw;
+  }
+
   function sourceOf(card) {
     const inner = card.matches('yt-lockup-view-model') ? card : card.querySelector('yt-lockup-view-model');
-    const raw = inner?.rawProps?.data;
-    const lockup = typeof raw === 'function' ? raw() : raw;
+    // On the signed-in home page only the card around it has the data.
+    const lockup = [dataOf(inner), dataOf(card)?.content?.lockupViewModel].find((l) => l?.contentId);
     let video, owner, name;
     if (lockup?.contentId) {
       video = lockup.contentId;
@@ -37,7 +43,25 @@
     return JSON.stringify([video, owner.browseId, handle.startsWith('/@') ? handle.slice(1) : '', name || '']);
   }
 
+  let lastData;
+  function stampWatched() {
+    const page = document.querySelector('ytd-watch-flexy');
+    if (!page?.data || page.data === lastData) return; // searching it is slow, so only once
+    lastData = page.data;
+    const video = lastData.currentVideoEndpoint?.watchEndpoint?.videoId;
+    const by = find(lastData.contents, 'videoOwnerRenderer');
+    const owner = find(by?.navigationEndpoint, 'browseEndpoint');
+    if (!video || !/^UC[\w-]{22}$/.test(owner?.browseId || '')) return page.removeAttribute('data-yd-watched');
+    let handle = owner.canonicalBaseUrl || '';
+    try { handle = decodeURIComponent(handle); } catch {}
+    const badges = find(lastData.contents, 'videoPrimaryInfoRenderer')?.badges || [];
+    // The badge's short text in the menu languages. It has an info icon, unlike other badges.
+    const ai = badges.some(({ metadataBadgeRenderer: b }) => b?.icon?.iconType === 'INFO' && /^(AI|KI|IA)$/.test(b.label));
+    page.setAttribute('data-yd-watched', JSON.stringify([video, owner.browseId, handle.startsWith('/@') ? handle.slice(1) : '', by.title?.runs?.[0]?.text || '', ai]));
+  }
+
   function stamp() {
+    try { stampWatched(); } catch {}
     for (const card of document.querySelectorAll(CARDS)) {
       if (card.parentElement?.closest(CARDS)) continue;
       let source = '';

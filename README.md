@@ -76,10 +76,11 @@ Click the Deslop icon in the toolbar for the switches and counts. The number on 
 
 - **Only newer videos** sets how old a video may be on the home page and in suggestions. Search is left alone, because you may want an old video there.
 - **Hide by word** takes words or phrases. Only whole words count, so "AI" does not match "rain".
-- **More options** has three switches:
+- **More options** has four switches:
   - **Dim instead of hide** fades videos and shows the reason. Shorts and channels you blocked stay hidden.
   - **Warn me on AI video pages** puts a note above the title when you open an AI video through a link. On from the start.
   - **Skip AI in autoplay** plays a suggestion that is not AI instead. It leaves videos you picked and playlists alone.
+  - **Ask YouTube about videos** can be turned off if you do not want Deslop to send YouTube any requests about videos. Shorts, your words, your blocks and the community list still work. AI labels in feeds and the time filter do not, because only YouTube knows those.
 - **Recently hidden** shows which channels were hidden and why. Press **Allow** if one was a mistake.
 - **Your channels** lists the channels you blocked or allowed. **Back up or restore** saves them to a file with your words and switches, for a new computer or browser.
 - **Weekly recap** makes a picture of your last seven days to share. It only holds numbers.
@@ -119,7 +120,9 @@ flowchart TD
   D -->|No| H
 ```
 
-YouTube does not show its AI label in the feed, so Deslop asks YouTube about each video as it gets close to the screen. The answer also has the date it came out. An answer is about 0.5 KB and is remembered for days. New videos stay invisible until they are checked, usually about half a second and never more than 1.2 seconds.
+YouTube does not show its AI label in the feed, so Deslop asks YouTube about a video as it gets close to the screen. The answer also has the date it came out, is about 0.5 KB, and is remembered: 90 days for a labelled video, 30 days for one older than two months, 3 days for the rest.
+
+Deslop only asks when the answer could change something. It does not ask about channels you blocked or allowed, listed channels, or most channels you subscribe to, and it does not ask at all when the AI and time filters are off and the page names the channel. On a video's own page it reads the channel and the AI badge from the page first. It looks one screen ahead, and further once you scroll. New videos stay invisible until they are checked, usually about half a second and never more than 1.2 seconds.
 
 Search, the home feed and suggestions are filtered. Channel pages, playlists and your history are not filtered for AI, because you chose to open those.
 
@@ -131,7 +134,7 @@ Deslop has no server, account or analytics. It connects to two places:
 
 | Where | What for |
 | --- | --- |
-| **YouTube** | Asks about the videos on your page, without your account, so it does not affect your history or recommendations. To recognise your subscriptions, it reads your own YouTube pages while you are signed in. |
+| **YouTube** | Asks about videos on your page, without your account and only when needed. This does not affect your history or recommendations. To recognise your subscriptions, it reads your own YouTube pages while you are signed in. |
 | **GitHub** | Downloads the community list about twice a day. Channels are compared inside your browser. |
 
 Nothing is sent to AiSList. Your blocks, words, counts and subscriptions stay in your browser. Your switches use browser sync, if you have that turned on.
@@ -164,8 +167,8 @@ Plain JavaScript, with no build step and no dependencies. The extension is in [`
 The tests need Node 22 or newer, OpenSSL, and Brave, Chromium or [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/). Regular Chrome does not work, because it no longer lets scripts load extensions.
 
 ```sh
-node test/run.mjs         # 165 checks against a fake YouTube
-node test/faults.mjs      # breaks Deslop in 34 ways to check that the tests notice
+node test/run.mjs         # 201 checks against a fake YouTube
+node test/faults.mjs      # breaks Deslop in 47 ways to check that the tests notice
 node test/feed-shots.mjs  # remakes the feed screenshots above
 ```
 

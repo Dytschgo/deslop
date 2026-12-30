@@ -15,6 +15,7 @@ VOUS GARDEZ LE CONTRÔLE
 • Vous préférez voir ce qui a été repéré ? Estompez les vidéos au lieu de les masquer
 • Un message s’affiche quand un lien ouvre une vidéo IA, et la lecture automatique peut passer l’IA
 • Sauvegardez vos blocages et vos mots dans un fichier
+• Choisissez si Deslop peut interroger YouTube sur les vidéos
 • Bloquez une chaîne depuis une vidéo en un clic ou avec Alt+Maj+B, et annulez si vous changez d’avis
 
 AIDEZ LES AUTRES

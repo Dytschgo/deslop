@@ -15,6 +15,7 @@ TÚ DECIDES
 • ¿Prefieres ver lo detectado? Atenúa los vídeos en vez de ocultarlos
 • Aparece un aviso cuando un enlace abre un vídeo de IA, y la reproducción automática puede saltar la IA
 • Guarda tus bloqueos y palabras en un archivo
+• Decide si Deslop puede consultar los vídeos a YouTube
 • Bloquea un canal desde cualquier vídeo con un clic o Alt+Mayús+B, y deshazlo si cambias de idea
 
 AYUDA A OTROS

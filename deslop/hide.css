@@ -14,7 +14,7 @@ html[data-yd-shorts] :is(
   ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
   ytd-compact-video-renderer:has(a[href^="/shorts/"]),
   ytd-guide-entry-renderer:has(a[title="Shorts"]),
-  ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+  ytd-mini-guide-entry-renderer:has(a[href^="/shorts/"]),
   yt-tab-shape[tab-title="Shorts"]
 ) { display: none !important; }
 

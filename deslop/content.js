@@ -1,8 +1,9 @@
 // Shorts are hidden purely by hide.css. AI videos need a lookup: the feed does not
 // say which videos carry YouTube's "Made with AI" label, so we ask YouTube's own
 // metadata endpoint about each video as it nears the screen and cache the answer.
-// The same lookup tells us the channel, which is checked against your own choices
-// and the community list (see worker.js).
+// The page usually tells us the channel (see page.js), which is checked against your own
+// choices and the community list (see worker.js). So a video is only looked up when the
+// answer could change something, and never when you switched asking off.
 
 const CARDS = [
   'ytd-rich-item-renderer',
@@ -30,6 +31,7 @@ function setWords(words = []) {
 }
 const root = document.documentElement;
 
+let ageCounts = false; // whether the time filter works on this page
 function applySettings() {
   root.toggleAttribute('data-yd-shorts', settings.shorts);
   const filtering = !SKIP_ON.test(location.pathname);
@@ -39,7 +41,12 @@ function applySettings() {
   root.toggleAttribute('data-yd-light', settings.light);
   root.toggleAttribute('data-yd-dim', settings.dim);
   // Only where YouTube picks the videos. In a search you may well want an old one.
-  root.toggleAttribute('data-yd-age', settings.age > 0 && (location.pathname === '/' || location.pathname === '/watch'));
+  const counts = settings.age > 0 && (location.pathname === '/' || location.pathname === '/watch');
+  root.toggleAttribute('data-yd-age', counts);
+  const started = counts && !ageCounts;
+  ageCounts = counts;
+  // Cards checked before the filter counted, once they are on screen.
+  if (started) for (const card of document.querySelectorAll(CARDS)) if (judged.has(card)) watchCard(card);
 }
 
 // ---------- Looking up the label ----------
@@ -165,15 +172,22 @@ function pump() {
   }
 }
 
-function getInfo(id) {
+// Labels are often added in a video's first weeks and rarely later, so look again
+// sooner at new videos.
+function keepFor({ level, date }) {
+  if (level) return 90 * DAY;
+  return date && date < Date.now() - 60 * DAY ? 30 * DAY : 3 * DAY;
+}
+
+async function getInfo(id) {
+  if (!settings.ask) return null;
   if (!lookups.has(id)) {
     lookups.set(id, (async () => {
       const key = 'v:' + id;
       const hit = (await chrome.storage.local.get(key))[key];
-      // Labels can be added later, so re-check unlabelled videos after a few days.
       // Answers saved before 2.4 have no date.
       const complete = hit && (!settings.age || 'date' in hit);
-      if (complete && Date.now() - hit.at < (hit.level ? 90 : 3) * DAY) return hit;
+      if (complete && Date.now() - hit.at < keepFor(hit)) return hit;
       return new Promise((resolve) => { queue.push({ id, resolve }); pump(); });
     })());
   }
@@ -213,6 +227,7 @@ addEventListener('pagehide', sendTally);
 
 const cardIds = new WeakMap();
 const cardTitles = new WeakMap(); // the title each card was judged by
+const nameless = new WeakSet(); // cards judged before the page told us their channel
 const titleOf = (card) => card.querySelector('#video-title, h3')?.textContent.trim() || '';
 
 // Channels you allowed or subscribe to are shown whatever their label. Your own block wins.
@@ -243,26 +258,35 @@ async function judgeChannel(channel, videoId, word) {
   return null;
 }
 
+// Subscribed for certain, without asking YouTube. Its label then makes no difference.
+const isKnownSubscription = (channel) => settings.subscribed && knownSubs.has(channel?.id);
+
 // Everything known about a video: { by, word, level, aged, channel }, or null if YouTube did not answer.
-async function decide(id, known, title = '') {
+// Asks YouTube only for what the page did not say and a filter needs. `info` is what is known already.
+async function decide(id, known, title = '', info) {
   const word = wordIn(title);
   let channel = known;
-  let info;
-  if (!channel && word) { // you may have allowed the channel
+  let failed = false;
+  const lookUp = async () => {
+    if (info || failed) return;
     info = await getInfo(id);
-    channel = info?.channel;
-  }
+    failed = !info && settings.ask;
+    channel = info?.channel || channel;
+  };
+  // You may have blocked or allowed the channel, or it may be listed.
+  if (!channel && (word || settings.community || Object.keys(channels).length)) await lookUp();
   let verdict = channel ? await judgeChannel(channel, id, word) : word && { by: 'words', word };
   if (!verdict) {
-    info = await getInfo(id);
-    if (!info) return null;
-    channel = info.channel || channel;
-    verdict = (channel && await judgeChannel(channel, id, word)) || { level: info.level };
+    const before = channel?.id;
+    if (settings.ai && !isKnownSubscription(channel)) await lookUp();
+    if (failed) return null;
+    verdict = (channel && channel.id !== before && await judgeChannel(channel, id, word)) || { level: info?.level };
     if (verdict.level && channel && await isGreenlit(channel.id, id)) verdict = {};
   }
   let aged = false;
-  if (settings.age && !verdict.by && channels[channel?.id]?.state !== 'allow') {
-    info ??= await getInfo(id);
+  if (ageCounts && !verdict.by && channels[channel?.id]?.state !== 'allow') {
+    await lookUp();
+    if (failed) return null;
     aged = !!info?.date && info.date < Date.now() - settings.age * DAY;
   }
   return { ...verdict, aged, channel };
@@ -287,7 +311,9 @@ async function judge(card) {
   latest.set(card, check);
   const title = titleOf(card);
   cardTitles.set(card, title);
-  const verdict = await decide(id, knownChannel(card, id), title);
+  const known = knownChannel(card, id);
+  if (known) nameless.delete(card); else nameless.add(card);
+  const verdict = await decide(id, known, title);
   // YouTube reuses card elements, so make sure it still shows the same video.
   if (cardIds.get(card) !== id || latest.get(card) !== check) return;
   card.setAttribute('data-yd-checked', '');
@@ -306,7 +332,7 @@ function retryLater(card, id) {
   const n = attempts.get(id) || 0;
   attempts.set(id, n + 1);
   setTimeout(() => {
-    if (card.isConnected && cardIds.get(card) === id) nearScreen.observe(card);
+    if (card.isConnected && cardIds.get(card) === id) watchCard(card);
   }, Math.min(3000 * 2 ** n, 60000));
 }
 
@@ -323,16 +349,36 @@ function videoIdOf(card) {
 }
 
 const judged = new WeakSet();
+// Checks one screen ahead, and further once you scroll. Many pages are never scrolled, and
+// then YouTube is not asked about videos you would not have seen.
+const ahead = new Set(); // cards further down, for when you scroll
+let scrolled = false;
+let scrolledOn; // the page address that is about
+function watchCard(card) { nearScreen.observe(card); farAhead.observe(card); }
+function unwatchCard(card) { nearScreen.unobserve(card); farAhead.unobserve(card); ahead.delete(card); }
+function checkCard(card) {
+  unwatchCard(card);
+  judged.add(card);
+  judge(card).catch(() => {});
+}
 const nearScreen = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) checkCard(e.target);
+}, { rootMargin: '100% 0px' });
+const farAhead = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target: card } of entries) {
-    if (!isIntersecting) continue;
-    nearScreen.unobserve(card);
-    judged.add(card);
-    judge(card).catch(() => {});
+    if (!isIntersecting) ahead.delete(card);
+    else if (scrolled) checkCard(card);
+    else ahead.add(card);
   }
 }, { rootMargin: '1500px 0px' });
+document.addEventListener('scroll', (e) => {
+  if (scrolled || e.target !== document) return;
+  scrolled = true;
+  for (const card of ahead) checkCard(card);
+}, { capture: true, passive: true });
 
 function scan() {
+  if (scrolledOn !== location.href) { scrolledOn = location.href; scrolled = false; }
   applySettings();
   noticeVideo();
   updateWatchButton();
@@ -343,14 +389,16 @@ function scan() {
     if (cardIds.get(el) === id) {
       // YouTube can fill in the title after the link.
       if (hasWords && judged.has(el) && cardTitles.get(el) !== titleOf(el)) judge(el).catch(() => {});
+      else if (nameless.has(el) && knownChannel(el, id)) judge(el).catch(() => {});
       continue;
     }
     cardIds.set(el, id);
     for (const name of ['level', 'channel', 'aged', 'why']) el.removeAttribute('data-yd-' + name);
     judged.delete(el);
-    nearScreen.unobserve(el);
+    nameless.delete(el);
+    unwatchCard(el);
     el.toggleAttribute('data-yd-checked', !id); // ads and playlists have nothing to check
-    if (id) nearScreen.observe(el);
+    if (id) watchCard(el);
     if (id && settings.shorts && el.querySelector('a[href^="/shorts/"]')) countHidden(id, 'shorts');
   }
 }
@@ -460,20 +508,47 @@ document.addEventListener('keydown', (e) => {
   if (!id) return;
   e.preventDefault();
   hideHoverButton();
-  markChannel(id, card && knownChannel(card, id), true);
+  markChannel(id, card ? knownChannel(card, id) : watchChannel, true);
 }, true);
 document.addEventListener('scroll', hideHoverButton, { capture: true, passive: true });
 
 // On a video's own page, the button sits next to Subscribe and also works as an undo.
 const watchButton = make('button', 'yd-watch');
+let watchChannel;
 watchButton.addEventListener('click', async () => {
   const id = watchButton.dataset.video;
-  if (watchButton.dataset.blocked !== 'true') return markChannel(id);
-  const { channel } = await getInfo(id);
+  const channel = watchChannel;
+  if (watchButton.dataset.blocked !== 'true') return markChannel(id, channel);
   // A channel on the community list needs an explicit exception; otherwise just forget it.
   const state = await isListed(channel.id) ? 'allow' : undefined;
   if (await saveChannel(channel, state)) showToast(say('unblocked', channel.name));
 });
+// What page.js read off the page about the video you are watching, once it is there.
+function watchedInfo(id) {
+  try {
+    const [video, channel, handle, name, ai] = JSON.parse(document.querySelector('ytd-watch-flexy')?.getAttribute('data-yd-watched') || '[]');
+    if (video === id) return { ai, channel: { id: channel, handle, name: name || handle } };
+  } catch {}
+  return null;
+}
+function decideWatched(id) {
+  const own = watchedInfo(id);
+  // The page shows the badge, but not a label that is only in the description. That one
+  // matters for the note and for autoplay.
+  const enough = own && (own.ai || !settings.light || !(settings.warn || settings.skip));
+  return decide(id, own?.channel, '', enough ? { level: own.ai ? BADGED : NONE, channel: own.channel } : undefined);
+}
+let waiting = {};
+// Gives the page a moment to say it itself before YouTube is asked.
+function worthWaiting(id) {
+  if (watchedInfo(id)) return false;
+  if (waiting.id !== id) {
+    waiting = { id, until: Date.now() + 1000 };
+    setTimeout(updateWatchButton, 1010);
+  }
+  return Date.now() < waiting.until;
+}
+
 // Says why at the top of the page, for videos you reach through a link or autoplay.
 const note = make('div', 'yd-note');
 note.setAttribute('role', 'status');
@@ -481,16 +556,19 @@ async function updateWatchButton() {
   const id = watchedId();
   const owner = id && document.querySelector('ytd-watch-metadata #owner');
   const clear = () => { watchButton.remove(); note.remove(); };
-  if (!owner) return clear();
-  const verdict = await decide(id).catch(() => null);
-  if (watchedId() !== id) return; // the next page has its own check
-  if (!verdict?.channel) return clear();
-  const blocked = verdict.by === 'mine' || verdict.by === 'community';
-  const text = say(blocked ? 'unblock' : 'blockSlop');
-  watchButton.dataset.video = id;
-  watchButton.dataset.blocked = blocked;
-  if (watchButton.textContent !== text) watchButton.textContent = text;
-  if (watchButton.parentElement !== owner) owner.append(watchButton);
+  if (!owner || worthWaiting(id)) return clear();
+  if (watchButton.dataset.video !== id) note.remove(); // it was about the last video
+  // The button only needs the channel, so it does not wait for the label.
+  const channel = watchedInfo(id)?.channel;
+  if (channel) {
+    const first = await decide(id, channel, '', { level: NONE, channel });
+    if (watchedId() !== id) return; // the next page has its own check
+    placeWatchButton(id, owner, first);
+  }
+  const verdict = await decideWatched(id).catch(() => null);
+  if (watchedId() !== id) return;
+  if (!verdict?.channel) return channel ? note.remove() : clear();
+  placeWatchButton(id, owner, verdict);
 
   const kind = settings.warn && slopKind(verdict);
   if (!kind) return note.remove();
@@ -498,6 +576,15 @@ async function updateWatchButton() {
   if (note.textContent !== why) note.textContent = why;
   const page = owner.closest('ytd-watch-metadata');
   if (note.parentElement !== page) page.prepend(note);
+}
+function placeWatchButton(id, owner, verdict) {
+  watchChannel = verdict.channel;
+  const blocked = verdict.by === 'mine' || verdict.by === 'community';
+  const text = say(blocked ? 'unblock' : 'blockSlop');
+  watchButton.dataset.video = id;
+  watchButton.dataset.blocked = blocked;
+  if (watchButton.textContent !== text) watchButton.textContent = text;
+  if (watchButton.parentElement !== owner) owner.append(watchButton);
 }
 
 // ---------- Skipping AI videos in autoplay ----------
@@ -521,7 +608,9 @@ function noticeVideo() {
 }
 
 async function skipSlop(id, from) {
-  const verdict = await decide(id);
+  // Without asking, the page itself has to say what this is.
+  for (let i = 0; i < 20 && !settings.ask && !watchedInfo(id); i++) await new Promise((done) => { setTimeout(done, 250); });
+  const verdict = await decideWatched(id);
   if (!verdict || !slopKind(verdict)) return;
   const tried = new Set([id, from]);
   for (let round = 0; round < 10; round++) { // the suggestions may still be loading
@@ -557,13 +646,15 @@ function rejudgeAll() {
 }
 
 applySettings();
-Promise.all([chrome.storage.sync.get(DEFAULTS), chrome.storage.local.get(['channels', 'words'])]).then(([s, l]) => {
+Promise.all([chrome.storage.sync.get(DEFAULTS), chrome.storage.local.get(['channels', 'words', 'subs'])]).then(([s, l]) => {
   settings = s;
+  rememberSubscriptions(l.subs);
   channels = l.channels || {};
   setWords(l.words);
   scan();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.subs) rememberSubscriptions(changes.subs.newValue);
   if (area === 'sync') {
     for (const k in changes) settings[k] = changes[k].newValue ?? DEFAULTS[k];
     if (changes.age) lookups.clear(); // some answers may lack the date
@@ -578,5 +669,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 new MutationObserver(scheduleScan).observe(root, {
-  childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'data-yd-src'],
+  childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'data-yd-src', 'data-yd-watched'],
 });

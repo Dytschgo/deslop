@@ -15,6 +15,7 @@ DU BESTIMMST
 • Du willst sehen, was erkannt wurde? Dunkle Videos ab, statt sie auszublenden
 • Ein Hinweis erscheint, wenn ein Link zu einem KI-Video führt, und Autoplay kann KI überspringen
 • Sichere deine Blockierungen und Wörter in einer Datei
+• Entscheide, ob Deslop bei YouTube nach Videos fragen darf
 • Blockiere einen Kanal direkt am Video mit einem Klick oder Alt+Umschalt+B, und mach es bei Bedarf rückgängig
 
 HILF ANDEREN
