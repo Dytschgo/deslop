@@ -210,6 +210,25 @@ const tests = {
     await settled(t);
     const look = () => t.page.run(() => { const el = document.getElementById('ai'); return { why: getComputedStyle(el, '::after').content, faded: Number(getComputedStyle(el.firstElementChild).opacity) }; });
     ok('shown faded with the reason', await until(async () => { const l = await look(); return l.why === '"Made with AI"' && l.faded < 0.3; }));
+    await button(t, 'ai');
+    ok('clear while you point at it', await until(async () => (await look()).faded === 1));
+  },
+  async 'fading in the Reels player'(t, ok) {
+    await set(t, { dim: true });
+    await t.open('/reels/');
+    await settled(t);
+    ok('Block slop still shows', (await button(t, 'aiReel'))?.text === 'Block slop');
+    await sleep(400);
+    const look = (id) => t.page.run((i) => { const el = document.getElementById(i); return { over: el.matches(':hover'), why: getComputedStyle(el, '::after').content, faded: Number(getComputedStyle(el.firstElementChild).opacity) }; }, id);
+    const l = await look('aiReel');
+    ok('an AI Reel stays faded under the pointer', l.over && l.why === '"Made with AI"' && l.faded < 0.3);
+    ok('other Reels are clear', (await look('reel')).faded === 1);
+  },
+  async 'the menu says when AI posts are off'(t, ok) {
+    const flip = (id) => t.popup.run((i) => { document.getElementById(i).click(); return document.getElementById('dim-note').textContent; }, id);
+    ok('nothing to say at first', !/is off/.test(await flip('dim')));
+    ok('says so once AI is off', /is off/.test(await flip('ai')));
+    ok('and stops when it is on again', !/is off/.test(await flip('ai')));
   },
   async 'counts and the menu'(t, ok) {
     await t.open('/');

@@ -38,6 +38,9 @@
   "followedNote": {
     "message": "Anche i loro post IA e Reels"
   },
+  "dimNeedsAi": {
+    "message": "I post IA non vengono attenuati finché «Nascondi i post IA» è disattivato."
+  },
   "dimNote": {
     "message": "Mostra il motivo. I Reels e i tuoi blocchi restano nascosti."
   },

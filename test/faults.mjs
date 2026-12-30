@@ -65,6 +65,8 @@ const INSTAGRAM_FAULTS = [
   ['words ignored', 'content.js', "if (word) return { kind: 'words', word };", '', 'words in'],
   ['dimmed without a reason', 'hide.css', 'content: attr(data-di-why);', "content: '';", 'dimming'],
   ['posts counted twice', 'worker.js', 'if (seen.ids[id] ||', 'if (', 'counts'],
+  ['dimmed Reels clear under the pointer', 'hide.css', 'html:not([data-di-player]) &:is', '&:is', 'fading in'],
+  ['no word that AI posts are off', 'popup.js', "? 'dimNeedsAi' :", "? 'dimNote' :", 'the menu says'],
 ];
 
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);

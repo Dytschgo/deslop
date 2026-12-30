@@ -38,6 +38,9 @@
   "followedNote": {
     "message": "Even their AI posts and Reels"
   },
+  "dimNeedsAi": {
+    "message": "AI posts are not dimmed while “Hide AI posts” is off."
+  },
   "dimNote": {
     "message": "Shows the reason. Reels and your own blocks stay hidden."
   },

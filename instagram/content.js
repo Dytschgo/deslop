@@ -91,6 +91,7 @@ function applySettings() {
   }
   root.toggleAttribute('data-di-on', ready && filtering);
   root.toggleAttribute('data-di-dim', settings.dim);
+  root.toggleAttribute('data-di-player', inReels());
   root.toggleAttribute('data-di-reels', ready && settings.reels);
 }
 

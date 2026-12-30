@@ -7,11 +7,12 @@ html[data-di-on]:not([data-di-dim]) [data-di-hide],
 html[data-di-on] [data-di-hide="mine"],
 html[data-di-on] [data-di-hide="reels"] { display: none !important; }
 
-/* Dimmed instead: faded, with the reason on top, and back to normal while you point at it. */
+/* Dimmed instead: faded, with the reason on top, and back to normal while you point at it.
+   In the Reels player the pointer is always on the Reel, so there it stays faded. */
 html[data-di-on][data-di-dim] [data-di-hide] {
   position: relative;
   & > * { opacity: .16; filter: grayscale(1); transition: opacity .15s; }
-  &:is(:hover, :focus-within) > * { opacity: 1; filter: none; }
+  html:not([data-di-player]) &:is(:hover, :focus-within) > * { opacity: 1; filter: none; }
   &::after {
     content: attr(data-di-why); position: absolute; z-index: 1; top: 8px; left: 8px; max-width: calc(100% - 16px); box-sizing: border-box;
     padding: 4px 10px; overflow: hidden; border-radius: 12px; background: #171A0E; color: #C4EE4C; pointer-events: none;

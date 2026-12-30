@@ -38,6 +38,9 @@
   "followedNote": {
     "message": "Incluso sus publicaciones de IA y Reels"
   },
+  "dimNeedsAi": {
+    "message": "Las publicaciones de IA no se atenúan mientras «Ocultar publicaciones de IA» esté desactivado."
+  },
   "dimNote": {
     "message": "Muestra el motivo. Los Reels y tus bloqueos siguen ocultos."
   },

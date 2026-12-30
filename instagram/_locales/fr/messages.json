@@ -38,6 +38,9 @@
   "followedNote": {
     "message": "Même leurs posts IA et leurs Reels"
   },
+  "dimNeedsAi": {
+    "message": "Les posts IA ne sont pas estompés tant que « Masquer les posts IA » est désactivé."
+  },
   "dimNote": {
     "message": "Affiche la raison. Les Reels et vos blocages restent masqués."
   },

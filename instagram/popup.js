@@ -4,11 +4,14 @@ const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => false);
 
 translatePage();
 
+// Dimming only changes how caught posts look, so say when AI posts are not being caught.
+const noteDim = () => { box('dim-note').textContent = say(box('dim').checked && !box('ai').checked ? 'dimNeedsAi' : 'dimNote'); };
 chrome.storage.sync.get(DEFAULTS).then((settings) => {
   for (const k in DEFAULTS) {
     box(k).checked = settings[k];
-    box(k).addEventListener('change', () => chrome.storage.sync.set({ [k]: box(k).checked }));
+    box(k).addEventListener('change', () => { chrome.storage.sync.set({ [k]: box(k).checked }); noteDim(); });
   }
+  noteDim();
 });
 
 function renderStats({ total = {}, days = {} } = {}) {

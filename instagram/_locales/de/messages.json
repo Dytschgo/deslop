@@ -38,6 +38,9 @@
   "followedNote": {
     "message": "Auch ihre KI-Beiträge und Reels"
   },
+  "dimNeedsAi": {
+    "message": "KI-Beiträge werden nicht abgedunkelt, solange „KI-Beiträge ausblenden“ aus ist."
+  },
   "dimNote": {
     "message": "Zeigt den Grund. Reels und deine Blockierungen bleiben weg."
   },
